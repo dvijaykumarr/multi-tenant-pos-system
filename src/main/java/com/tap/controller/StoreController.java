@@ -11,6 +11,7 @@ import com.tap.payload.dto.StoreDto;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.StoreService;
 import com.tap.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,7 +30,7 @@ public class StoreController {
 
     @PostMapping
     @PreAuthorize(AccessRules.STORE_ADMIN)
-    public ResponseEntity<StoreDto> createStore(@RequestBody StoreDto storeDto,
+    public ResponseEntity<StoreDto> createStore(@Valid @RequestBody StoreDto storeDto,
                                                 @RequestHeader("Authorization") String jwt) throws UserException {
 
         User user = userService.getUserFromJwtToken(jwt);
@@ -43,10 +44,14 @@ public class StoreController {
     @GetMapping()
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
     public ResponseEntity<List<StoreDto>> getAllStore(
+                                                 @RequestParam(required = false) StoreStatus status,
                                                  @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
 
+        if (status != null) {
+            return ResponseEntity.ok(storeService.getStoresByStatus(status));
+        }
 
         return ResponseEntity.ok(storeService.getAllStores());
 
@@ -75,7 +80,7 @@ public class StoreController {
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_ADMIN)
     public ResponseEntity<StoreDto> updateStore(@PathVariable Long id,
-                                                @RequestBody StoreDto storeDto) throws Exception{
+                                                @Valid @RequestBody StoreDto storeDto) throws Exception{
 
         return ResponseEntity.ok(storeService.updateStore(id,storeDto));
 

@@ -2,7 +2,9 @@ package com.tap.controller;
 
 import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.RefundDTO;
+import com.tap.payload.response.ApiResponse;
 import com.tap.service.RefundService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +25,7 @@ public class RefundController {
 
     @PostMapping
     @PreAuthorize(AccessRules.POS_OPERATOR)  // createRefund
-    public ResponseEntity<RefundDTO> createRefund(@RequestBody RefundDTO refundDTO) throws Exception {
+    public ResponseEntity<RefundDTO> createRefund(@Valid @RequestBody RefundDTO refundDTO) throws Exception {
         RefundDTO refund = refundService.createRefund(refundDTO);
         return ResponseEntity.ok(refund);
     }
@@ -85,6 +87,15 @@ public class RefundController {
     ) throws Exception {
         RefundDTO refund = refundService.getRefundByID(id);
         return ResponseEntity.ok(refund);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    public ResponseEntity<ApiResponse> deleteRefund(@PathVariable Long id) throws Exception {
+        refundService.deleteRefund(id);
+        ApiResponse res = new ApiResponse();
+        res.setMessage("Refund deleted successfully");
+        return ResponseEntity.ok(res);
     }
 
 }

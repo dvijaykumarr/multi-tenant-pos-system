@@ -1,9 +1,7 @@
 package com.tap.modal;
 
-
 import com.tap.domain.StoreStatus;
 import jakarta.persistence.*;
-import jdk.jshell.Snippet;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -24,7 +22,7 @@ public class Store {
     private String brand;
 
     @OneToOne
-    private  User storeAdmin;
+    private User storeAdmin;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -35,21 +33,31 @@ public class Store {
 
     private StoreStatus status;
 
+    private Double taxRate;
+
+    @Column(length = 10)
+    private String currency;
+
+    @Column(length = 500)
+    private String receiptFooter;
+
     @Embedded
-    private  StoreContact contact = new StoreContact();
+    private StoreContact contact = new StoreContact();
 
     @PrePersist
-    protected void onCreate(){
+    protected void onCreate() {
         createdAt = LocalDateTime.now();
         status = StoreStatus.PENDING;
+        if (taxRate == null) {
+            taxRate = 18.0;
+        }
+        if (currency == null || currency.isBlank()) {
+            currency = "INR";
+        }
     }
 
     @PreUpdate
-    protected  void onUpdate(){
+    protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-
     }
-
-
-
 }

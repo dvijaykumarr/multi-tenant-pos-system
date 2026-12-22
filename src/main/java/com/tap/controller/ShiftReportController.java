@@ -8,12 +8,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/shift-reports")
@@ -51,11 +52,10 @@ public class ShiftReportController {
     @PreAuthorize(AccessRules.ALL_STAFF) // getShiftReportByDate
     public ResponseEntity<ShiftReportDTO> getShiftReportByDate(
             @PathVariable Long cashierId,
-            @RequestParam @DateTimeFormat (iso = DateTimeFormat.ISO.DATE) LocalDateTime date
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
             ) throws Exception {
         return ResponseEntity.ok(
-
-                shiftReportService.getShiftReportByCashierAndDate(cashierId, date)
+                shiftReportService.getShiftReportByCashierAndDate(cashierId, date.atStartOfDay())
         );
     }
 
@@ -83,6 +83,12 @@ public class ShiftReportController {
     }
 
 
+
+    @GetMapping
+    @PreAuthorize(AccessRules.STORE_LEVEL)
+    public ResponseEntity<List<ShiftReportDTO>> getAllShiftReports() {
+        return ResponseEntity.ok(shiftReportService.getAllShiftReports());
+    }
 
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.ALL_STAFF)     // getShiftReportById

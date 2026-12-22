@@ -1,10 +1,7 @@
 package com.tap.payload.dto;
 
-import com.tap.modal.Store;
-import jakarta.persistence.Column;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,29 +17,29 @@ public class ProductDTO {
 
     private Long id;
 
-
+    @NotBlank(message = "Product name is required")
     private String name;
-
 
     private String sku;
 
     private String description;
 
+    @PositiveOrZero(message = "MRP must be non-negative")
     private Double mrp;
 
+    @PositiveOrZero(message = "Selling price must be non-negative")
     private Double sellingPrice;
 
     private String brand;
 
     private String image;
 
-     private CategoryDTO category;
+    private CategoryDTO category;
 
-   private Long categoryId;
+    private Long categoryId;
     private Long storeId;
 
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
 
     public ProductDTO(
@@ -72,7 +69,4 @@ public class ProductDTO {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
-
-
-
 }

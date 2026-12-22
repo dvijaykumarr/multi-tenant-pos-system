@@ -34,3 +34,6 @@ build/
 ### Frontend ###
 frontend/
 **/node_modules/
+
+### Local Secrets ###
+src/main/resources/application.properties

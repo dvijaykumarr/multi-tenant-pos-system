@@ -23,10 +23,9 @@ public class ShiftReportMapper {
                 .branch(BranchMapper.toDTO(entity.getBranch()))                  // ← add this
                 .totalOrders(entity.getTotalOrders())
                 .netSale(entity.getNetSale())
-                .totalOrders(entity.getTotalOrders())
-                .cashier(UserMapper.toDto(entity.getCashier()))
-                .cashierId(entity.getCashier().getId())
-                .branchId(entity.getBranch().getId())
+                .cashier(entity.getCashier() != null ? UserMapper.toDto(entity.getCashier()) : null)
+                .cashierId(entity.getCashier() != null ? entity.getCashier().getId() : null)
+                .branchId(entity.getBranch() != null ? entity.getBranch().getId() : null)
                 .recentOrders(mapOrders(entity.getRecentOrders()))
                 .topSellingProducts(mapProducts(entity.getTopSellingProducts()))
                 .refunds(mapRefunds(entity.getRefunds()))

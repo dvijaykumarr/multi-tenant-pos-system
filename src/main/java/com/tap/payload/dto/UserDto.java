@@ -1,9 +1,8 @@
 package com.tap.payload.dto;
 
 import com.tap.domain.UserRole;
-import jakarta.persistence.Column;
-import jakarta.persistence.Id;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,14 +16,15 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class UserDto {
 
-
     private Long id;
 
     private String fullName;
 
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email format")
     private String email;
 
-    private  String phone;
+    private String phone;
 
     private UserRole role;
 
@@ -53,5 +53,4 @@ public class UserDto {
         this.branchName = branchName;
         this.lastLogin = lastLogin;
     }
-
 }

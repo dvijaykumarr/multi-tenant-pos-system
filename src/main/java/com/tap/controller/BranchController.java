@@ -6,6 +6,7 @@ import com.tap.exceptions.UserException;
 import com.tap.payload.dto.BranchDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.BranchService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/branches")
+@RequestMapping("/api/branches")
 @RequiredArgsConstructor
 public class BranchController {
 
@@ -23,7 +24,7 @@ public class BranchController {
 
     @PostMapping()
     @PreAuthorize(AccessRules.STORE_LEVEL)   // createBranch
-    public ResponseEntity<BranchDTO> createBranch(@RequestBody BranchDTO branchDTO) throws UserException {
+    public ResponseEntity<BranchDTO> createBranch(@Valid @RequestBody BranchDTO branchDTO) throws UserException {
 
         BranchDTO createdBranch = branchService.createBranch(branchDTO);
 
@@ -31,7 +32,7 @@ public class BranchController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize(AccessRules.STORE_LEVEL)   // getBranchById
+    @PreAuthorize(AccessRules.ALL_STAFF)   // getBranchById
     public ResponseEntity<BranchDTO> getBranchById(@PathVariable Long id) throws Exception {
 
         BranchDTO createdBranch = branchService.getBranchById(id);
@@ -49,9 +50,9 @@ public class BranchController {
 
 
     @PutMapping("/{id}")
-    @PreAuthorize(AccessRules.STORE_LEVEL)   // updateBranch
+    @PreAuthorize(AccessRules.BRANCH_LEVEL)   // updateBranch
     public ResponseEntity<BranchDTO> updateBranch(@PathVariable Long id,
-                                                  @RequestBody BranchDTO branchDTO) throws Exception {
+                                                  @Valid @RequestBody BranchDTO branchDTO) throws Exception {
 
         BranchDTO createdBranch = branchService.updateBranch(id,branchDTO);
 

@@ -3,11 +3,13 @@ package com.tap.controller;
 
 import com.tap.configuration.AccessRules;
 import com.tap.domain.UserRole;
+import com.tap.mapper.UserMapper;
 import com.tap.modal.User;
 import com.tap.payload.dto.UserDto;
 import com.tap.payload.response.ApiResponse;
 
 import com.tap.service.EmployeeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,7 +26,7 @@ public class EmployeeController {
 
     @PostMapping("/store/{storeId}")
     @PreAuthorize(AccessRules.STORE_ADMIN)    // createStoreEmployee
-    public ResponseEntity<UserDto> createStoreEmployee(@RequestBody UserDto userDto,
+    public ResponseEntity<UserDto> createStoreEmployee(@Valid @RequestBody UserDto userDto,
                                                        @PathVariable Long storeId) throws Exception {
         UserDto employee = employeeService.createStoreEmployee(userDto, storeId);
 
@@ -33,7 +35,7 @@ public class EmployeeController {
 
     @PostMapping("/branch/{branchId}")
     @PreAuthorize(AccessRules.STORE_LEVEL)    // createBranchEmployee
-    public ResponseEntity<UserDto> createBranchEmployee(@RequestBody UserDto userDto,
+    public ResponseEntity<UserDto> createBranchEmployee(@Valid @RequestBody UserDto userDto,
                                                        @PathVariable Long branchId) throws Exception {
         UserDto employee = employeeService.createBranchEmployee(userDto, branchId);
 
@@ -41,12 +43,12 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(AccessRules.STORE_ADMIN)    // updateEmployee
-    public ResponseEntity<User> updateEmployee(@RequestBody UserDto userDto,
+    @PreAuthorize(AccessRules.BRANCH_LEVEL)    // updateEmployee
+    public ResponseEntity<UserDto> updateEmployee(@Valid @RequestBody UserDto userDto,
                                                         @PathVariable Long id) throws Exception {
         User employee = employeeService.updateEmployee(id, userDto);
 
-        return ResponseEntity.ok(employee);
+        return ResponseEntity.ok(UserMapper.toDto(employee));
     }
 
     @DeleteMapping("/{id}")

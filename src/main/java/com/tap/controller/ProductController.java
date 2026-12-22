@@ -8,6 +8,7 @@ import com.tap.payload.dto.ProductDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.ProductService;
 import com.tap.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,7 +28,7 @@ public class ProductController {
 
     @PostMapping ()
     @PreAuthorize(AccessRules.STORE_LEVEL)  // create
-    public ResponseEntity<ProductDTO> create(@RequestBody ProductDTO productDTO,
+    public ResponseEntity<ProductDTO> create(@Valid @RequestBody ProductDTO productDTO,
                                              @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
@@ -40,6 +41,12 @@ public class ProductController {
 
     }
 
+
+    @GetMapping("/{id}")
+    @PreAuthorize(AccessRules.ALL_STAFF)
+    public ResponseEntity<ProductDTO> getById(@PathVariable Long id) throws Exception {
+        return ResponseEntity.ok(productService.getProductById(id));
+    }
 
     @GetMapping("/store/{storeId}")
     @PreAuthorize(AccessRules.ALL_STAFF)    // getStoreById
@@ -59,7 +66,7 @@ public class ProductController {
     @PatchMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_LEVEL)  // update
     public ResponseEntity<ProductDTO> update(@PathVariable Long id,
-                                             @RequestBody ProductDTO productDTO,
+                                             @Valid @RequestBody ProductDTO productDTO,
                                              @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);

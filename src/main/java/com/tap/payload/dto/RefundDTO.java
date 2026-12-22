@@ -1,12 +1,9 @@
 package com.tap.payload.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tap.domain.PaymentType;
-import com.tap.modal.Branch;
-import com.tap.modal.Order;
-import com.tap.modal.ShiftReport;
-import com.tap.modal.User;
-import jakarta.persistence.ManyToOne;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,15 +19,18 @@ public class RefundDTO {
 
     private Long id;
 
-
     private OrderDto order;
+
+    @NotNull(message = "Order ID is required")
+    @Positive(message = "Order ID must be positive")
     private Long orderId;
 
+    @NotBlank(message = "Refund reason is required")
     private String reason;
 
-    private  Double amount;
+    @Positive(message = "Refund amount must be greater than 0")
+    private Double amount;
 
-//    private ShiftReport shiftReport;
     private Long shiftReportId;
 
     private UserDto cashier;
@@ -38,7 +38,6 @@ public class RefundDTO {
 
     private BranchDTO branch;
     private Long branchId;
-
 
     private LocalDateTime createdAt;
     private PaymentType paymentType;

@@ -2,8 +2,9 @@ package com.tap.payload.dto;
 
 import com.tap.domain.StoreStatus;
 import com.tap.modal.StoreContact;
-import com.tap.modal.User;
-import jakarta.persistence.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -12,7 +13,10 @@ import java.time.LocalDateTime;
 public class StoreDto {
 
     private Long id;
+
+    @NotBlank(message = "Store brand name is required")
     private String brand;
+
     private UserDto storeAdmin;
 
     private LocalDateTime createdAt;
@@ -24,6 +28,13 @@ public class StoreDto {
 
     private StoreStatus status;
 
-    private StoreContact contact;
+    @PositiveOrZero(message = "Tax rate must be non-negative")
+    private Double taxRate;
 
+    private String currency;
+
+    private String receiptFooter;
+
+    @Valid
+    private StoreContact contact;
 }

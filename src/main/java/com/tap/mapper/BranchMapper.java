@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 public class BranchMapper {
 
     public static BranchDTO toDTO(Branch branch){
+        if (branch == null) {
+            return null;
+        }
 
         return BranchDTO.builder()
                 .id(branch.getId())
@@ -20,6 +23,7 @@ public class BranchMapper {
                 .openTime(branch.getOpenTime())
                 .workingDays(branch.getWorkingDays())
                 .storeId(branch.getStore()!= null ? branch.getStore().getId():null)
+                .manager(branch.getManager() != null ? UserMapper.toDto(branch.getManager()) : null)
                 .createdAt(branch.getCreatedAt())
                 .updatedAt(branch.getUpdatedAt())
                 .build();

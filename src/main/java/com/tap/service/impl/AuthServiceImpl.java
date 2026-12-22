@@ -34,6 +34,12 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse signup(UserDto userDto) throws UserException {
+        if (userDto.getFullName() == null || userDto.getFullName().isBlank()) {
+            throw new IllegalArgumentException("Full name is required");
+        }
+        if (userDto.getPassword() == null || userDto.getPassword().length() < 6) {
+            throw new IllegalArgumentException("Password must be at least 6 characters");
+        }
         User user = userRepository.findByEmail(userDto.getEmail());
         if(user != null){
             throw new UserException("email is already registered !");

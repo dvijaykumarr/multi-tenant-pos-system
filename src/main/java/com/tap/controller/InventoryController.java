@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.InventoryDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.InventoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("api/inventories")
+@RequestMapping("/api/inventories")
 public class InventoryController {
 
 
@@ -22,7 +23,7 @@ public class InventoryController {
 
     @PostMapping()
     @PreAuthorize(AccessRules.BRANCH_LEVEL)  // create
-    public ResponseEntity<InventoryDTO> create(@RequestBody InventoryDTO inventoryDTO) throws Exception {
+    public ResponseEntity<InventoryDTO> create(@Valid @RequestBody InventoryDTO inventoryDTO) throws Exception {
 
         return ResponseEntity.ok(inventoryService.createInventory(inventoryDTO));
 
@@ -30,7 +31,7 @@ public class InventoryController {
 
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)  // update
-    public ResponseEntity<InventoryDTO> update(@RequestBody InventoryDTO inventoryDTO,
+    public ResponseEntity<InventoryDTO> update(@Valid @RequestBody InventoryDTO inventoryDTO,
                                                @PathVariable Long id) throws Exception {
 
         return ResponseEntity.ok(inventoryService.updateInventory(id, inventoryDTO));
@@ -48,6 +49,12 @@ public class InventoryController {
 
         return ResponseEntity.ok(apiResponse);
 
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize(AccessRules.ALL_STAFF)
+    public ResponseEntity<InventoryDTO> getById(@PathVariable Long id) throws Exception {
+        return ResponseEntity.ok(inventoryService.getInventoryById(id));
     }
 
     @GetMapping("/branch/{branchId}/product/{productId}")

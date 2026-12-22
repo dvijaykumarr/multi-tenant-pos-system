@@ -17,6 +17,7 @@ public class RefundMapper {
 
 //                .shiftReportId(refund.getShiftReport().getId())
                 .shiftReportId(refund.getShiftReport() != null ? refund.getShiftReport().getId() : null) // ← fixed
+                .paymentType(refund.getPaymentType())
                 .createdAt(refund.getCreatedAt())
                 .build();
     }

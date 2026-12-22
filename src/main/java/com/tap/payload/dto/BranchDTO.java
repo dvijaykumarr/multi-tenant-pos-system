@@ -1,7 +1,7 @@
 package com.tap.payload.dto;
 
-
-
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,13 +19,15 @@ public class BranchDTO {
 
     private Long id;
 
+    @NotBlank(message = "Branch name is required")
     private String name;
 
     private String address;
 
     private String phone;
 
-    private  String email;
+    @Email(message = "Invalid email format")
+    private String email;
 
     private List<String> workingDays;
 
@@ -34,13 +36,12 @@ public class BranchDTO {
     private LocalTime closeTime;
 
     private LocalDateTime createdAt;
-    private  LocalDateTime updatedAt;
+    private LocalDateTime updatedAt;
 
     private StoreDto store;
     private Long storeId;
 
     private UserDto manager;
-
 
     public BranchDTO(Long id, String name, String address) {
         this.id = id;

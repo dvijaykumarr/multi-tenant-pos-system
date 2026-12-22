@@ -5,7 +5,9 @@ import com.tap.modal.User;
 import com.tap.payload.storeAnalytics.BranchSalesDTO;
 import com.tap.payload.storeAnalytics.PaymentInsightDTO;
 import com.tap.payload.storeAnalytics.TimeSeriesPointDTO;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -16,6 +18,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :id")
+    Optional<Order> findByIdForUpdate(@Param("id") Long id);
 
     // Always use User (entity) in the repository layer.
     //The repository layer should only deal with entities — that's its job.
@@ -142,7 +148,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         )
         FROM Order o
         WHERE o.branch.store.storeAdmin.id = :storeAdminId
-        GROUP BY o.branch.id
+        GROUP BY o.branch.id, o.branch.name
     """)
     List<BranchSalesDTO> getSalesByBranch(@Param("storeAdminId") Long storeAdminId);
 

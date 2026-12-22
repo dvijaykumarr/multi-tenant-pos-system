@@ -1,7 +1,5 @@
 package com.tap.modal;
 
-
-import com.razorpay.Payment;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,35 +32,29 @@ public class ShiftReport {
     @ManyToOne
     private Branch branch;
 
-    @Transient
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "shift_payment_summaries",
+            joinColumns = @JoinColumn(name = "shift_report_id")
+    )
     private List<PaymentSummary> paymentSummaries;
 
-    @OneToMany(cascade = CascadeType.ALL)
+    @ManyToMany
+    @JoinTable(
+            name = "shift_report_top_selling_products",
+            joinColumns = @JoinColumn(name = "shift_report_id"),
+            inverseJoinColumns = @JoinColumn(name = "top_selling_products_id")
+    )
     private List<Product> topSellingProducts;
 
-    @OneToMany(cascade = CascadeType.ALL)
+    @ManyToMany
+    @JoinTable(
+            name = "shift_report_recent_orders",
+            joinColumns = @JoinColumn(name = "shift_report_id"),
+            inverseJoinColumns = @JoinColumn(name = "recent_orders_id")
+    )
     private List<Order> recentOrders;
 
-
-    //shiftReport must be same in Refund entity
     @OneToMany(mappedBy = "shiftReport", cascade = CascadeType.ALL)
     private List<Refund> refunds;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

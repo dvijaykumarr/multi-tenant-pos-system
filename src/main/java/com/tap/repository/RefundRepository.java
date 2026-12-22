@@ -19,6 +19,7 @@ public interface RefundRepository extends JpaRepository<Refund, Long> {
                                                   LocalDateTime to);
 
     List<Refund> findByCashierId(Long id);
+    List<Refund> findByOrderId(Long orderId);
     List<Refund> findByShiftReportId(Long id);
     List<Refund> findByBranchId(Long id);
 

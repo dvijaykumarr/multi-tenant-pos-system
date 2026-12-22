@@ -56,7 +56,13 @@ public class BranchServiceImpl implements BranchService {
 
         User currentUser = userService.getCurrentUser();
 
-        checkAuthority(currentUser, existing.getStore());
+        boolean isBranchManagerOfThisBranch = currentUser.getRole().name().equals("ROLE_BRANCH_MANAGER")
+                && currentUser.getBranch() != null
+                && currentUser.getBranch().getId().equals(id);
+
+        if (!isBranchManagerOfThisBranch) {
+            checkAuthority(currentUser, existing.getStore());
+        }
 
         existing.setName(branchDTO.getName());
         existing.setWorkingDays(branchDTO.getWorkingDays());
@@ -93,7 +99,12 @@ public class BranchServiceImpl implements BranchService {
 
         User currentUser = userService.getCurrentUser();
 
-        checkAuthority(currentUser, existing.getStore());
+        boolean belongsToBranch = currentUser.getBranch() != null
+                && currentUser.getBranch().getId().equals(id);
+
+        if (!belongsToBranch) {
+            checkAuthority(currentUser, existing.getStore());
+        }
 
         return BranchMapper.toDTO(existing);
     }

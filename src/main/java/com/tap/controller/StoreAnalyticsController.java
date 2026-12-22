@@ -5,12 +5,15 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.CategorySalesDTO;
 import com.tap.payload.storeAnalytics.*;
 import com.tap.service.StoreAnalyticsService;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/store/analytics")
@@ -21,7 +24,7 @@ public class StoreAnalyticsController {
 
     @GetMapping("/{storeAdminId}/overview")
     @PreAuthorize(AccessRules.STORE_LEVEL)
-    public StoreOverviewDTO getStoreOverview(@PathVariable Long storeAdminId) {
+    public StoreOverviewDTO getStoreOverview(@PathVariable @Positive(message = "Store admin ID must be positive") Long storeAdminId) {
         return storeAnalyticsService.getSToreOverview(storeAdminId);
     }
 

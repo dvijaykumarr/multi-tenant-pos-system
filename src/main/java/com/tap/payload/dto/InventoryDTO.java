@@ -1,15 +1,13 @@
 package com.tap.payload.dto;
 
-import com.tap.modal.Branch;
-import com.tap.modal.Product;
-import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-
 
 @Data
 @Builder
@@ -19,7 +17,6 @@ public class InventoryDTO {
 
     private Long id;
 
-
     private BranchDTO branch;
 
     private Long branchId;
@@ -27,12 +24,9 @@ public class InventoryDTO {
 
     private ProductDTO product;
 
-
-
-    private  Integer quantity;
+    @NotNull(message = "Quantity is required")
+    @Min(value = 0, message = "Quantity cannot be negative")
+    private Integer quantity;
 
     private LocalDateTime lastUpdated;
-
-
-
 }

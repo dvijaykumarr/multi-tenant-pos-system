@@ -52,6 +52,13 @@ public class StoreServiceImpl implements StoreService {
     }
 
     @Override
+    public List<StoreDto> getStoresByStatus(StoreStatus status) {
+        return storeRepository.findByStatus(status).stream()
+                .map(StoreMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Store getStoreByAdmin() throws UserException {
 
         User admin = userService.getCurrentUser();
@@ -77,6 +84,18 @@ public class StoreServiceImpl implements StoreService {
 
         if(storeDto.getStoreType() != null){
             existing.setStoreType(storeDto.getStoreType());
+        }
+
+        if (storeDto.getTaxRate() != null) {
+            existing.setTaxRate(storeDto.getTaxRate());
+        }
+
+        if (storeDto.getCurrency() != null && !storeDto.getCurrency().isBlank()) {
+            existing.setCurrency(storeDto.getCurrency().trim());
+        }
+
+        if (storeDto.getReceiptFooter() != null) {
+            existing.setReceiptFooter(storeDto.getReceiptFooter());
         }
 
         if(storeDto.getContact() != null){

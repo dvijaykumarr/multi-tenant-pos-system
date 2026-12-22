@@ -28,47 +28,86 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
 
-
+    /**
+     * Resolves any store employee user ID (e.g. ROLE_STORE_MANAGER) to their
+     * store owner's user ID so store-level queries work for both Store Admin
+     * and Store Manager accounts.
+     */
+    private Long resolveStoreAdminId(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return userRepository.findById(id)
+                .filter(u -> u.getStore() != null && u.getStore().getStoreAdmin() != null)
+                .map(u -> u.getStore().getStoreAdmin().getId())
+                .orElse(id);
+    }
 
     @Override
     public StoreOverviewDTO getSToreOverview(Long storeAdminId) {
+        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
 
         List<UserRole> roles = new ArrayList<>();
         roles.add(UserRole.ROLE_STORE_MANAGER);
-        //roles.add(UserRole.ROLE_CUSTOMER);
         roles.add(UserRole.ROLE_BRANCH_CASHIER);
         roles.add(UserRole.ROLE_BRANCH_MANAGER);
         roles.add(UserRole.ROLE_STORE_ADMIN);
+        List<String> topBranches = branchRepository.findTopBranchBySales(resolvedAdminId);
         return StoreOverviewDTO.builder()
-                .totalBranches(branchRepository.countByStoreAdminId(storeAdminId))
-                .totalSales(orderRepository.sumTotalSalesByStoreAdmin(storeAdminId).orElse(Double.valueOf(0)))
-                .totalOrders(orderRepository.countByStoreAdminId(storeAdminId))
-                .totalEmployees(userRepository.countByStoreAdminIdAndRoles(storeAdminId,roles))
-                .totalCustomers(customerRepository.countByStoreAdminId(storeAdminId))
-                .totalRefunds(refundRepository.countByStoreAdminId(storeAdminId))
-                .totalProducts(productRepository.countByStoreAdminId(storeAdminId))
-//                .topBranchName(branchRepository.findTopBranchBySales(storeAdminId))
+                .totalBranches(branchRepository.countByStoreAdminId(resolvedAdminId))
+                .totalSales(orderRepository.sumTotalSalesByStoreAdmin(resolvedAdminId).orElse(Double.valueOf(0)))
+                .totalOrders(orderRepository.countByStoreAdminId(resolvedAdminId))
+                .totalEmployees(userRepository.countByStoreAdminIdAndRoles(resolvedAdminId, roles))
+                .totalCustomers(customerRepository.countByStoreAdminId(resolvedAdminId))
+                .totalRefunds(refundRepository.countByStoreAdminId(resolvedAdminId))
+                .totalProducts(productRepository.countByStoreAdminId(resolvedAdminId))
+                .topBranchName(topBranches != null && !topBranches.isEmpty() ? topBranches.get(0) : null)
                 .build();
     }
 
     @Override
     public TimeSeriesDataDTO getSalesTrends(Long storeAdminId, String period) {
+        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        String normalized = period != null ? period.toLowerCase() : "daily";
+        List<TimeSeriesPointDTO> points;
+        if ("monthly".equals(normalized)) {
+            points = getMonthlySalesGraph(resolvedAdminId);
+        } else if ("weekly".equals(normalized)) {
+            LocalDateTime end = LocalDateTime.now();
+            LocalDateTime start = end.minusDays(29);
+            List<Order> orders = orderRepository.findAllByStoreAdminAndCreatedAtBetween(resolvedAdminId, start, end);
+            Map<java.time.LocalDate, Double> grouped = orders.stream()
+                    .collect(Collectors.groupingBy(
+                            order -> order.getCreatedAt().toLocalDate()
+                                    .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)),
+                            Collectors.summingDouble(o -> o.getTotalAmount() != null ? o.getTotalAmount() : 0.0)
+                    ));
+            points = grouped.entrySet().stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .map(e -> new TimeSeriesPointDTO(e.getKey().atStartOfDay(), e.getValue()))
+                    .collect(Collectors.toList());
+        } else {
+            points = getDailySalesGraph(resolvedAdminId);
+        }
 
-        // Dummy data, replace with actual queries later
-        return null;
+        return TimeSeriesDataDTO.builder()
+                .points(points)
+                .period(normalized)
+                .build();
     }
 
     @Override
     public List<TimeSeriesPointDTO> getMonthlySalesGraph(Long storeAdminId) {
+        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
 
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = end.minusDays(365);
 
-        List<Order> orders = orderRepository.findAllByStoreAdminAndCreatedAtBetween(storeAdminId, start, end);
+        List<Order> orders = orderRepository.findAllByStoreAdminAndCreatedAtBetween(resolvedAdminId, start, end);
 
         Map<YearMonth, Double> grouped = orders.stream()
                 .collect(Collectors.groupingBy(
-                        order -> YearMonth.from(order.getCreatedAt()),  // Group by Year-Month
+                        order -> YearMonth.from(order.getCreatedAt()),
                         Collectors.summingDouble(order ->
                                 order.getTotalAmount() != null ? order.getTotalAmount().doubleValue() : 0.0
                         )
@@ -77,7 +116,7 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
         return grouped.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .map(entry -> new TimeSeriesPointDTO(
-                        entry.getKey().atDay(1).atStartOfDay(), // Convert YearMonth to LocalDateTime
+                        entry.getKey().atDay(1).atStartOfDay(),
                         entry.getValue()
                 ))
                 .collect(Collectors.toList());
@@ -85,57 +124,68 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public List<TimeSeriesPointDTO> getDailySalesGraph(Long storeAdminId) {
+        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
         LocalDateTime end = LocalDateTime.now();
-        LocalDateTime start = end.minusDays(6);
-        return orderRepository.getDailySales(storeAdminId, start, end);
+        LocalDateTime start = end.minusDays(6).toLocalDate().atStartOfDay();
+        List<Order> orders = orderRepository.findAllByStoreAdminAndCreatedAtBetween(resolvedAdminId, start, end);
+        Map<java.time.LocalDate, Double> grouped = orders.stream()
+                .collect(Collectors.groupingBy(
+                        order -> order.getCreatedAt().toLocalDate(),
+                        Collectors.summingDouble(order ->
+                                order.getTotalAmount() != null ? order.getTotalAmount() : 0.0)
+                ));
+        return grouped.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> new TimeSeriesPointDTO(entry.getKey().atStartOfDay(), entry.getValue()))
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<PaymentInsightDTO> getSalesByPaymentMethod(Long storeAdminID) {
-        return orderRepository.getSalesByPaymentMethod(storeAdminID);
+        return orderRepository.getSalesByPaymentMethod(resolveStoreAdminId(storeAdminID));
     }
 
     @Override
     public List<BranchSalesDTO> getSalesByBranch(Long storeAdminId) {
-
-        return orderRepository.getSalesByBranch(storeAdminId);
+        return orderRepository.getSalesByBranch(resolveStoreAdminId(storeAdminId));
     }
 
     @Override
     public List<CategorySalesDTO> getSalesByCategory(Long storeAdminId) {
-        return productRepository.getSalesGroupedByCategory(storeAdminId);
+        return productRepository.getSalesGroupedByCategory(resolveStoreAdminId(storeAdminId));
     }
 
     @Override
     public List<PaymentInsightDTO> getPaymentBreakdown(Long storeAdminId) {
-        return orderRepository.getSalesByPaymentMethod(storeAdminId);
+        return orderRepository.getSalesByPaymentMethod(resolveStoreAdminId(storeAdminId));
     }
-
 
     @Override
     public List<PaymentInsightDTO> getPaymentBreakDown(Long storeAdminId) {
-        return orderRepository.getSalesByPaymentMethod(storeAdminId);
+        return orderRepository.getSalesByPaymentMethod(resolveStoreAdminId(storeAdminId));
     }
 
     @Override
     public BranchPerformanceDTO getBranchPerformance(Long storeAdminId) {
+        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        List<String> topBranches = branchRepository.findTopBranchBySales(resolvedAdminId);
         return BranchPerformanceDTO.builder()
-                .branchSales(orderRepository.getSalesByBranch(storeAdminId))
-                .newBranchesThisMonth(branchRepository.countNewBranchesThisMonth(storeAdminId))
-//                .topBranch(branchRepository.findTopBranchBySales(storeAdminId))
+                .branchSales(orderRepository.getSalesByBranch(resolvedAdminId))
+                .newBranchesThisMonth(branchRepository.countNewBranchesThisMonth(resolvedAdminId))
+                .topBranch(topBranches != null && !topBranches.isEmpty() ? topBranches.get(0) : null)
                 .build();
     }
 
     @Override
     public StoreAlertDTO getStoreAlert(Long storeAdminId) {
+        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
         LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
-        userRepository.findInactiveCashiers(storeAdminId, sevenDaysAgo);
 
         return StoreAlertDTO.builder()
-                .lowStockAlerts(productRepository.findLowStockProducts(storeAdminId))
-                .noSalesToday(branchRepository.findBranchesWithNoSalesToday(storeAdminId))
-                .refundSpikeAlerts(refundRepository.findRefundSpikes(storeAdminId))
-                .inactiveCashiers(userRepository.findInactiveCashiers(storeAdminId, sevenDaysAgo))
+                .lowStockAlerts(productRepository.findLowStockProducts(resolvedAdminId))
+                .noSalesToday(branchRepository.findBranchesWithNoSalesToday(resolvedAdminId))
+                .refundSpikeAlerts(refundRepository.findRefundSpikes(resolvedAdminId))
+                .inactiveCashiers(userRepository.findInactiveCashiers(resolvedAdminId, sevenDaysAgo))
                 .build();
     }
 

@@ -2,5 +2,5 @@ package com.tap.domain;
 
 public  enum OrderStatus {
 
-    PENDING, COMPLETED
+    PENDING, COMPLETED, CANCELLED, REFUNDED
 }

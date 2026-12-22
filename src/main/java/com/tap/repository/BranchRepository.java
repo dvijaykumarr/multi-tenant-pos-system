@@ -29,7 +29,7 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
         FROM Branch b
         JOIN Order o ON o.branch.id = b.id
         WHERE b.store.storeAdmin.id = :storeAdminId
-        GROUP BY b.id
+        GROUP BY b.id, b.name
         ORDER BY SUM(o.totalAmount) DESC
     """)
     List<String> findTopBranchBySales(@Param("storeAdminId") Long storeAdminId);

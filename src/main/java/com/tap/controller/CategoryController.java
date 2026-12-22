@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.CategoryDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,7 +23,7 @@ public class CategoryController {
 
     @PostMapping
     @PreAuthorize(AccessRules.STORE_LEVEL)  // createCategory
-    public ResponseEntity<CategoryDTO> createCategory(@RequestBody CategoryDTO categoryDTO) throws Exception {
+    public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) throws Exception {
         return ResponseEntity.ok(
                 categoryService.createCategory(categoryDTO)
         );
@@ -43,7 +44,7 @@ public class CategoryController {
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_LEVEL)  // updateCategory
     public ResponseEntity<CategoryDTO> updateCategory(
-            @RequestBody CategoryDTO categoryDTO,
+            @Valid @RequestBody CategoryDTO categoryDTO,
             @PathVariable Long id) throws Exception {
         return ResponseEntity.ok(
                 categoryService.updateCategory(id, categoryDTO)

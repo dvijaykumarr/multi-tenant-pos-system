@@ -37,13 +37,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         );
 
         Branch branch = null;
-        if(employee.getRole() == UserRole.ROLE_BRANCH_MANAGER){
-            if(employee.getBranchId() == null){
-                throw new Exception("Branch ID is required to create branch manager ");
-            }
+        if (employee.getBranchId() != null) {
             branch = branchRepository.findById(employee.getBranchId()).orElseThrow(
                     () -> new Exception("branch not found")
             );
+        } else if (employee.getRole() == UserRole.ROLE_BRANCH_MANAGER) {
+            throw new Exception("Branch ID is required to create branch manager ");
         }
 
         User user = UserMapper.toEntity(employee);
@@ -72,9 +71,15 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.getRole() == UserRole.ROLE_BRANCH_MANAGER){
 
             User user = UserMapper.toEntity(employee);
+            user.setStore(branch.getStore());
             user.setBranch(branch);
             user.setPassword(passwordEncoder.encode(employee.getPassword()));
-            return UserMapper.toDto(userRepository.save(user));
+            User savedEmployee = userRepository.save(user);
+            if (employee.getRole() == UserRole.ROLE_BRANCH_MANAGER) {
+                branch.setManager(savedEmployee);
+                branchRepository.save(branch);
+            }
+            return UserMapper.toDto(savedEmployee);
 
         }
 
@@ -90,17 +95,22 @@ public class EmployeeServiceImpl implements EmployeeService {
                 ()-> new Exception("Employee not exists with given id")
         );
 
-        Branch branch = branchRepository.findById(employeeDetails.getBranchId()).orElseThrow(
-                () -> new Exception("Branch not found")
-        );
+        if (employeeDetails.getBranchId() != null) {
+            Branch branch = branchRepository.findById(employeeDetails.getBranchId()).orElseThrow(
+                    () -> new Exception("Branch not found")
+            );
+            existingEmployee.setBranch(branch);
+        }
 
         existingEmployee.setEmail(employeeDetails.getEmail());
         existingEmployee.setFullName(employeeDetails.getFullName());
-        existingEmployee.setPassword(employeeDetails.getPassword());
+        if (employeeDetails.getPhone() != null) {
+            existingEmployee.setPhone(employeeDetails.getPhone());
+        }
+        if (employeeDetails.getPassword() != null && !employeeDetails.getPassword().isBlank()) {
+            existingEmployee.setPassword(passwordEncoder.encode(employeeDetails.getPassword()));
+        }
         existingEmployee.setRole(employeeDetails.getRole());
-        existingEmployee.setBranch(branch);
-
-
 
         return userRepository.save(existingEmployee);
     }

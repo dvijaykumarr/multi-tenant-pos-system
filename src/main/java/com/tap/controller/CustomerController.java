@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.modal.Customer;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.CustomerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,14 +23,14 @@ public class CustomerController {
 
     @PostMapping()
     @PreAuthorize(AccessRules.ALL_STAFF)    // create
-    public ResponseEntity<Customer> create(@RequestBody Customer customer){
+    public ResponseEntity<Customer> create(@Valid @RequestBody Customer customer){
         return ResponseEntity.ok(customerService.createCustomer(customer));
     }
 
 
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.ALL_STAFF)    // update
-    public ResponseEntity<Customer> update(@RequestBody Customer customer,
+    public ResponseEntity<Customer> update(@Valid @RequestBody Customer customer,
                                            @PathVariable Long id) throws Exception {
         return ResponseEntity.ok(customerService.updateCustomer(id, customer));
     }
@@ -47,9 +48,15 @@ public class CustomerController {
 
 
     @GetMapping()
-    @PreAuthorize(AccessRules.BRANCH_LEVEL) // getAll
+    @PreAuthorize(AccessRules.ALL_STAFF) // getAll
     public ResponseEntity<List<Customer>> getAll() throws Exception {
         return ResponseEntity.ok(customerService.getAllCustomers());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize(AccessRules.ALL_STAFF)
+    public ResponseEntity<Customer> getById(@PathVariable Long id) throws Exception {
+        return ResponseEntity.ok(customerService.getCustomer(id));
     }
 
     @GetMapping("/search")
