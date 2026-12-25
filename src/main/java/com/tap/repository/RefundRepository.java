@@ -22,6 +22,7 @@ public interface RefundRepository extends JpaRepository<Refund, Long> {
     List<Refund> findByOrderId(Long orderId);
     List<Refund> findByShiftReportId(Long id);
     List<Refund> findByBranchId(Long id);
+    List<Refund> findByOrderBranchStoreId(Long storeId);
 
     //methods for store analytics
     @Query("SELECT COUNT(r) FROM Refund r WHERE r.order.branch.store.storeAdmin.id = :storeAdminId")

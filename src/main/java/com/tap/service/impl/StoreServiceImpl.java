@@ -1,6 +1,7 @@
 package com.tap.service.impl;
 
 import com.tap.domain.StoreStatus;
+import com.tap.exceptions.ResourceNotFoundException;
 import com.tap.exceptions.UserException;
 import com.tap.mapper.StoreMapper;
 import com.tap.modal.Store;
@@ -8,9 +9,12 @@ import com.tap.modal.StoreContact;
 import com.tap.modal.User;
 import com.tap.payload.dto.StoreDto;
 import com.tap.repository.StoreRepository;
+import com.tap.repository.UserRepository;
 import com.tap.service.StoreService;
+import com.tap.service.TenantAccessService;
 import com.tap.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,22 +27,30 @@ public class StoreServiceImpl implements StoreService {
 
     private final StoreRepository storeRepository;
     private final UserService userService;
+    private final UserRepository userRepository;
+    private final TenantAccessService tenantAccessService;
 
 
     @Override
     public StoreDto createStore(StoreDto storeDto, User user) {
 
         Store store = StoreMapper.toEntity(storeDto, user);
+        Store savedStore = storeRepository.save(store);
+        if (user != null && user.getStore() == null) {
+            user.setStore(savedStore);
+            userRepository.save(user);
+        }
 
-        return StoreMapper.toDto(storeRepository.save(store));
+        return StoreMapper.toDto(savedStore);
     }
 
     @Override
     public StoreDto getStoreById(Long id) throws Exception {
 
         Store store = storeRepository.findById(id).orElseThrow(
-                ()-> new Exception("Store not found...")
+                ()-> new ResourceNotFoundException("Store not found...")
         );
+        tenantAccessService.assertSameStore(store);
 
         return StoreMapper.toDto(store);
     }
@@ -76,7 +88,7 @@ public class StoreServiceImpl implements StoreService {
 
         // security check
         if(!existing.getStoreAdmin().getId().equals(currentUser.getId())){
-            throw new Exception("You are not authorized to update this store");
+            throw new AccessDeniedException("You are not authorized to update this store");
         }
 
         existing.setBrand(storeDto.getBrand());
@@ -124,7 +136,7 @@ public class StoreServiceImpl implements StoreService {
 
         // security check
         if(!store.getStoreAdmin().getId().equals(currentUser.getId())){
-            throw new Exception("You are not authorized to delete this store");
+            throw new AccessDeniedException("You are not authorized to delete this store");
         }
 
         storeRepository.delete(store);

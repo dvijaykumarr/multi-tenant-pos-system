@@ -29,6 +29,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 
     List<Order> findByCustomer_Id(Long customerId);
+    List<Order> findByCustomer_IdAndBranch_Store_Id(Long customerId, Long storeId);
     List<Order> findByBranch_Id(Long branchId);
     List<Order> findByCashier_Id(Long cashierId);
     List<Order> findByBranch_IdAndCreatedAtBetween(Long branchId, LocalDateTime from, LocalDateTime to);

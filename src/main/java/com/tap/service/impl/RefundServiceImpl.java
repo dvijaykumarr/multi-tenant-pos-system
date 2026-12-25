@@ -4,7 +4,6 @@ import com.tap.domain.OrderStatus;
 import com.tap.domain.PaymentType;
 import com.tap.exceptions.ConflictException;
 import com.tap.exceptions.ResourceNotFoundException;
-import com.tap.exceptions.UserException;
 import com.tap.mapper.RefundMapper;
 import com.tap.modal.*;
 import com.tap.payload.dto.RefundDTO;
@@ -12,7 +11,9 @@ import com.tap.repository.InventoryRepository;
 import com.tap.repository.OrderRepository;
 import com.tap.repository.RefundRepository;
 import com.tap.repository.ShiftReportRepository;
+import com.tap.repository.UserRepository;
 import com.tap.service.RefundService;
+import com.tap.service.TenantAccessService;
 import com.tap.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,32 +34,27 @@ public class RefundServiceImpl implements RefundService {
     private final RefundRepository refundRepository;
     private final ShiftReportRepository shiftReportRepository;
     private final InventoryRepository inventoryRepository;
+    private final UserRepository userRepository;
+    private final TenantAccessService tenantAccessService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public RefundDTO createRefund(RefundDTO refund) throws Exception {
-
         User cashier = userService.getCurrentUser();
 
         Order order = orderRepository.findByIdForUpdate(refund.getOrderId())
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id " + refund.getOrderId()));
+
+        Branch branch = order.getBranch();
+        if (branch != null) {
+            tenantAccessService.assertSameBranch(branch);
+        }
 
         if (order.getStatus() == OrderStatus.REFUNDED) {
             throw new ConflictException("Order #" + order.getId() + " has already been refunded");
         }
         if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.PENDING) {
             throw new ConflictException("Cannot refund an order with status " + order.getStatus());
-        }
-
-        Branch branch = order.getBranch();
-        if (branch != null) {
-            if (cashier.getStore() != null && branch.getStore() != null
-                    && !branch.getStore().getId().equals(cashier.getStore().getId())) {
-                throw new UserException("You do not have permission to refund orders from another store");
-            }
-            if (cashier.getBranch() != null && !branch.getId().equals(cashier.getBranch().getId())) {
-                throw new UserException("You do not have permission to refund orders from another branch");
-            }
         }
 
         double orderTotal = order.getTotalAmount() != null ? order.getTotalAmount() : 0.0;
@@ -124,13 +120,17 @@ public class RefundServiceImpl implements RefundService {
 
     @Override
     public List<RefundDTO> getAllRefunds() throws Exception {
-        return refundRepository.findAll().stream()
+        Long storeId = tenantAccessService.requireCurrentStoreId();
+        return refundRepository.findByOrderBranchStoreId(storeId).stream()
                 .map(RefundMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<RefundDTO> getRefundByCashier(Long cashierId) throws Exception {
+        User cashier = userRepository.findById(cashierId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cashier not found with id " + cashierId));
+        tenantAccessService.assertCanAccessUser(cashier);
         return refundRepository.findByCashierId(cashierId).stream()
                 .map(RefundMapper::toDTO)
                 .collect(Collectors.toList());
@@ -138,6 +138,9 @@ public class RefundServiceImpl implements RefundService {
 
     @Override
     public List<RefundDTO> getRefundByShiftReport(Long shiftReportId) throws Exception {
+        ShiftReport shiftReport = shiftReportRepository.findById(shiftReportId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shift report not found with id " + shiftReportId));
+        tenantAccessService.assertSameBranch(shiftReport.getBranch());
         return refundRepository.findByShiftReportId(shiftReportId).stream()
                 .map(RefundMapper::toDTO)
                 .collect(Collectors.toList());
@@ -149,6 +152,9 @@ public class RefundServiceImpl implements RefundService {
             LocalDateTime startDate,
             LocalDateTime endDate
     ) throws Exception {
+        User cashier = userRepository.findById(cashierId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cashier not found with id " + cashierId));
+        tenantAccessService.assertCanAccessUser(cashier);
         return refundRepository.findByCashierIdAndCreatedAtBetween(cashierId, startDate, endDate).stream()
                 .map(RefundMapper::toDTO)
                 .collect(Collectors.toList());
@@ -156,6 +162,7 @@ public class RefundServiceImpl implements RefundService {
 
     @Override
     public List<RefundDTO> getRefundByBranch(Long branchId) throws Exception {
+        tenantAccessService.assertSameBranch(branchId);
         return refundRepository.findByBranchId(branchId).stream()
                 .map(RefundMapper::toDTO)
                 .collect(Collectors.toList());
@@ -163,9 +170,13 @@ public class RefundServiceImpl implements RefundService {
 
     @Override
     public RefundDTO getRefundByID(Long refundId) throws Exception {
-        return refundRepository.findById(refundId)
-                .map(RefundMapper::toDTO)
+        Refund refund = refundRepository.findById(refundId)
                 .orElseThrow(() -> new ResourceNotFoundException("Refund not found"));
+        Branch branch = refund.getBranch() != null
+                ? refund.getBranch()
+                : (refund.getOrder() != null ? refund.getOrder().getBranch() : null);
+        tenantAccessService.assertSameBranch(branch);
+        return RefundMapper.toDTO(refund);
     }
 
     @Override

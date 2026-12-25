@@ -1,5 +1,7 @@
 package com.tap.configuration;
 
+import com.tap.modal.User;
+import com.tap.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -24,15 +26,19 @@ public class JwtValidator extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtProvider jwtProvider;
+    private final UserRepository userRepository;
 
-    public JwtValidator(JwtProvider jwtProvider) {
+    public JwtValidator(JwtProvider jwtProvider, UserRepository userRepository) {
         this.jwtProvider = jwtProvider;
+        this.userRepository = userRepository;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
         String header = request.getHeader(AUTH_HEADER);
 
@@ -40,20 +46,25 @@ public class JwtValidator extends OncePerRequestFilter {
             String token = header.substring(BEARER_PREFIX.length()).trim();
             try {
                 Claims claims = jwtProvider.parseClaims(token);
-
                 String email = claims.get("email", String.class);
-                String authorities = claims.get("authorities", String.class);
 
                 if (email != null) {
-                    List<GrantedAuthority> auths = AuthorityUtils
-                            .commaSeparatedStringToAuthorityList(authorities == null ? "" : authorities);
+                    User user = userRepository.findByEmail(email);
+                    if (user == null || Boolean.FALSE.equals(user.getEnabled())) {
+                        SecurityContextHolder.clearContext();
+                        log.debug("Rejected JWT for missing or disabled user: {}", email);
+                    } else {
+                        String roleAuthority = user.getRole() != null
+                                ? user.getRole().name()
+                                : claims.get("authorities", String.class);
+                        List<GrantedAuthority> auths = AuthorityUtils
+                                .commaSeparatedStringToAuthorityList(roleAuthority == null ? "" : roleAuthority);
 
-                    Authentication auth = new UsernamePasswordAuthenticationToken(email, null, auths);
-                    SecurityContextHolder.getContext().setAuthentication(auth);
+                        Authentication auth = new UsernamePasswordAuthenticationToken(email, null, auths);
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    }
                 }
             } catch (JwtException | IllegalArgumentException e) {
-                // Invalid, expired, or tampered token: stay unauthenticated.
-                // Protected endpoints will answer 401 via the AuthenticationEntryPoint.
                 SecurityContextHolder.clearContext();
                 log.debug("Rejected JWT: {}", e.getMessage());
             }

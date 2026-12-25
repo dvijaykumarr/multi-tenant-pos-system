@@ -32,7 +32,7 @@ public class User {
     @ManyToOne
     private Branch branch;
 
-    private  String phone;
+    private String phone;
 
     @Column(nullable = false)
     private UserRole role;
@@ -40,8 +40,25 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false, columnDefinition = "TINYINT(1) DEFAULT 1")
+    private Boolean enabled = true;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime lastLogin;
 
+    @PrePersist
+    protected void onCreate() {
+        if (enabled == null) {
+            enabled = true;
+        }
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

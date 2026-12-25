@@ -17,6 +17,7 @@ public class UserMapper {
         userDto.setUpdatedAt(savedUser.getUpdatedAt());
         userDto.setLastLogin(savedUser.getLastLogin());
         userDto.setPhone(savedUser.getPhone());
+        userDto.setEnabled(savedUser.getEnabled());
         userDto.setStoreId(savedUser.getStore() != null ? savedUser.getStore().getId() : null);   // ← new
         userDto.setBranchId(savedUser.getBranch() != null ? savedUser.getBranch().getId() : null); // ← new
 
@@ -34,6 +35,7 @@ public class UserMapper {
         createdUser.setLastLogin(userDto.getLastLogin());
         createdUser.setPhone(userDto.getPhone());
         createdUser.setPassword(userDto.getPassword());
+        createdUser.setEnabled(userDto.getEnabled() != null ? userDto.getEnabled() : true);
         return createdUser;
     }
 

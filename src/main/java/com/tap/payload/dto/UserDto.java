@@ -29,6 +29,7 @@ public class UserDto {
     private UserRole role;
 
     private String password;
+    private Boolean enabled;
     private BranchDTO branch;
     private String branchName;
     private Long branchId;

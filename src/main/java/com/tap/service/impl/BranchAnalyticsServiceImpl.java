@@ -7,6 +7,7 @@ import com.tap.repository.InventoryRepository;
 import com.tap.repository.OrderItemRepository;
 import com.tap.repository.OrderRepository;
 import com.tap.service.BranchAnalyticsService;
+import com.tap.service.TenantAccessService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,9 +26,11 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final InventoryRepository inventoryRepository;
+    private final TenantAccessService tenantAccessService;
 
     @Override
     public List<DailySalesDTO> getDailySalesChart(Long branchId, int days) {
+        tenantAccessService.assertSameBranch(branchId);
         LocalDate today = LocalDate.now();
         LocalDate startDate = today.minusDays(days - 1); // includes today
 
@@ -52,6 +55,7 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
 
     @Override
     public List<ProductPerformanceDTO> getTopProductsByQuantityWithPercentage(Long branchId) {
+        tenantAccessService.assertSameBranch(branchId);
 
         List<Object[]> rawData = orderItemRepository.getTopProductsByQuantity(branchId);
 
@@ -76,6 +80,7 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
 
     @Override
     public List<CashierPerformanceDTO> getTopCashierPerformanceByOrders(Long branchId) {
+        tenantAccessService.assertSameBranch(branchId);
 
         List<Object[]> rawData = orderRepository.getTopCashierByRevenue(branchId);
 
@@ -92,6 +97,7 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
 
     @Override
     public List<CategorySalesDTO> getCategoryWiseSalesBreakdown(Long branchId, LocalDate date) {
+        tenantAccessService.assertSameBranch(branchId);
 
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.atTime(LocalTime.MAX);
@@ -108,6 +114,7 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
 
     @Override
     public BranchDashboardOverviewDTO getBranchOverview(Long branchId) {
+        tenantAccessService.assertSameBranch(branchId);
 
         LocalDate today = LocalDate.now();
         LocalDate yesterday = today.minusDays(1);
@@ -158,6 +165,7 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
 
     @Override
     public List<PaymentSummary> getPaymentMethodBreakdown(Long branchId, LocalDate date) {
+        tenantAccessService.assertSameBranch(branchId);
 
         List<Object[]> rawData = orderRepository.getPaymentBreakdownByMethod(branchId, date);
 

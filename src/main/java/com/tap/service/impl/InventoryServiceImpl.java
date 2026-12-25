@@ -10,7 +10,9 @@ import com.tap.repository.BranchRepository;
 import com.tap.repository.InventoryRepository;
 import com.tap.repository.ProductRepository;
 import com.tap.service.InventoryService;
+import com.tap.service.TenantAccessService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,7 @@ public class InventoryServiceImpl implements InventoryService {
     private final InventoryRepository inventoryRepository;
     private final BranchRepository branchRepository;
     private final ProductRepository productRepository;
+    private final TenantAccessService tenantAccessService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -35,9 +38,15 @@ public class InventoryServiceImpl implements InventoryService {
 
         Branch branch = branchRepository.findById(inventoryDTO.getBranchId())
                 .orElseThrow(() -> new ResourceNotFoundException("Branch not found"));
+        tenantAccessService.assertSameBranch(branch);
 
         Product product = productRepository.findById(inventoryDTO.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
+        if (branch.getStore() == null || product.getStore() == null
+                || !branch.getStore().getId().equals(product.getStore().getId())) {
+            throw new AccessDeniedException("Product does not belong to this branch's store");
+        }
 
         Optional<Inventory> existing = inventoryRepository
                 .findAllForUpdateByProductIdAndBranchId(product.getId(), branch.getId())
@@ -62,6 +71,7 @@ public class InventoryServiceImpl implements InventoryService {
     public InventoryDTO updateInventory(Long id, InventoryDTO inventoryDTO) throws Exception {
         Inventory inventory = inventoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory not found"));
+        tenantAccessService.assertSameBranch(inventory.getBranch());
         inventory.setQuantity(inventoryDTO.getQuantity());
         Inventory updatedInventory = inventoryRepository.save(inventory);
         return InventoryMapper.toDTO(updatedInventory);
@@ -72,6 +82,7 @@ public class InventoryServiceImpl implements InventoryService {
     public void deleteInventory(Long id) throws Exception {
         Inventory inventory = inventoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory not found"));
+        tenantAccessService.assertSameBranch(inventory.getBranch());
         inventoryRepository.delete(inventory);
     }
 
@@ -80,12 +91,14 @@ public class InventoryServiceImpl implements InventoryService {
     public InventoryDTO getInventoryById(Long id) throws Exception {
         Inventory inventory = inventoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory not found"));
+        tenantAccessService.assertSameBranch(inventory.getBranch());
         return InventoryMapper.toDTO(inventory);
     }
 
     @Override
     @Transactional(readOnly = true)
     public InventoryDTO getInventoryByProductIdAndBranchId(Long productId, Long branchId) {
+        tenantAccessService.assertSameBranch(branchId);
         Inventory inventory = inventoryRepository.findByProductIdAndBranchId(productId, branchId);
         if (inventory == null) {
             throw new ResourceNotFoundException("Inventory not found for product " + productId + " in branch " + branchId);
@@ -96,6 +109,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @Transactional(readOnly = true)
     public List<InventoryDTO> getAllInventoryByBranchId(Long branchId) {
+        tenantAccessService.assertSameBranch(branchId);
         List<Inventory> inventories = inventoryRepository.findByBranchId(branchId);
         return inventories.stream()
                 .map(InventoryMapper::toDTO)

@@ -11,10 +11,13 @@ import com.tap.repository.CustomerRepository;
 import com.tap.repository.InventoryRepository;
 import com.tap.repository.OrderRepository;
 import com.tap.repository.ProductRepository;
+import com.tap.repository.UserRepository;
 import com.tap.service.OrderService;
+import com.tap.service.TenantAccessService;
 import com.tap.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +41,8 @@ public class OrderServiceImpl implements OrderService {
     private final InventoryRepository inventoryRepository;
     private final UserService userService;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+    private final TenantAccessService tenantAccessService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -75,6 +80,10 @@ public class OrderServiceImpl implements OrderService {
         if (customerId != null) {
             customer = customerRepository.findById(customerId)
                     .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+            if (customer.getStore() != null && branch.getStore() != null
+                    && !customer.getStore().getId().equals(branch.getStore().getId())) {
+                throw new AccessDeniedException("Customer does not belong to this store");
+            }
         }
 
         Order order = Order.builder()
@@ -179,9 +188,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public OrderDto getOrderById(Long id) throws Exception {
-        return orderRepository.findById(id)
-                .map(OrderMapper::toDTO)
+        Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id " + id));
+        tenantAccessService.assertSameBranch(order.getBranch());
+        return OrderMapper.toDTO(order);
     }
 
     @Override
@@ -192,6 +202,7 @@ public class OrderServiceImpl implements OrderService {
             PaymentType paymentType,
             OrderStatus orderStatus
     ) throws Exception {
+        tenantAccessService.assertSameBranch(branchId);
         return orderRepository.findByBranch_Id(branchId).stream()
                 .filter(order -> customerId == null ||
                         (order.getCustomer() != null && order.getCustomer().getId().equals(customerId)))
@@ -206,6 +217,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<OrderDto> getOrderByCashier(Long cashierId) {
+        User cashier = userRepository.findById(cashierId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cashier not found with id " + cashierId));
+        tenantAccessService.assertCanAccessUser(cashier);
         return orderRepository.findByCashier_Id(cashierId).stream()
                 .map(OrderMapper::toDTO)
                 .collect(Collectors.toList());
@@ -216,6 +230,7 @@ public class OrderServiceImpl implements OrderService {
     public void deleteOrder(Long id) throws Exception {
         Order order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id " + id));
+        tenantAccessService.assertSameBranch(order.getBranch());
 
         if (order.getStatus() != OrderStatus.REFUNDED
                 && order.getStatus() != OrderStatus.CANCELLED
@@ -245,6 +260,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<OrderDto> getTodayOrdersByBranch(Long branchId) throws Exception {
+        tenantAccessService.assertSameBranch(branchId);
         LocalDate today = LocalDate.now();
         LocalDateTime start = today.atStartOfDay();
         LocalDateTime end = today.plusDays(1).atStartOfDay();
@@ -256,13 +272,18 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<OrderDto> getOrdersByCustomerId(Long customerId) throws Exception {
-        return orderRepository.findByCustomer_Id(customerId).stream()
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        tenantAccessService.assertSameStore(customer.getStore());
+        Long storeId = tenantAccessService.requireCurrentStoreId();
+        return orderRepository.findByCustomer_IdAndBranch_Store_Id(customerId, storeId).stream()
                 .map(OrderMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<OrderDto> getTop5RecentOrdersByBranchID(Long branchId) throws Exception {
+        tenantAccessService.assertSameBranch(branchId);
         return orderRepository.findTop5ByBranch_IdOrderByCreatedAtDesc(branchId).stream()
                 .map(OrderMapper::toDTO)
                 .collect(Collectors.toList());

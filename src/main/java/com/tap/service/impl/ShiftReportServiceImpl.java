@@ -12,6 +12,7 @@ import com.tap.modal.*;
 import com.tap.payload.dto.ShiftReportDTO;
 import com.tap.repository.*;
 import com.tap.service.ShiftReportService;
+import com.tap.service.TenantAccessService;
 import com.tap.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class ShiftReportServiceImpl implements ShiftReportService {
     private final RefundRepository refundRepository;
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
+    private final TenantAccessService tenantAccessService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -104,15 +106,17 @@ public class ShiftReportServiceImpl implements ShiftReportService {
     @Override
     @Transactional(readOnly = true)
     public ShiftReportDTO getShiftReportById(Long id) throws Exception {
-        return shiftReportRepository.findById(id)
-                .map(ShiftReportMapper::toDTO)
+        ShiftReport report = shiftReportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Shift report not found with id " + id));
+        tenantAccessService.assertSameBranch(report.getBranch());
+        return ShiftReportMapper.toDTO(report);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ShiftReportDTO> getAllShiftReports() {
-        return shiftReportRepository.findAll().stream()
+        Long storeId = tenantAccessService.requireCurrentStoreId();
+        return shiftReportRepository.findByBranchStoreId(storeId).stream()
                 .map(ShiftReportMapper::toDTO)
                 .collect(Collectors.toList());
     }
@@ -120,6 +124,7 @@ public class ShiftReportServiceImpl implements ShiftReportService {
     @Override
     @Transactional(readOnly = true)
     public List<ShiftReportDTO> getShiftReportByBranchId(Long branchId) {
+        tenantAccessService.assertSameBranch(branchId);
         return shiftReportRepository.findByBranchId(branchId).stream()
                 .map(ShiftReportMapper::toDTO)
                 .collect(Collectors.toList());
@@ -128,6 +133,9 @@ public class ShiftReportServiceImpl implements ShiftReportService {
     @Override
     @Transactional(readOnly = true)
     public List<ShiftReportDTO> getShiftReportByCashierId(Long cashierId) {
+        User cashier = userRepository.findById(cashierId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cashier not found with id " + cashierId));
+        tenantAccessService.assertCanAccessUser(cashier);
         return shiftReportRepository.findByCashierId(cashierId).stream()
                 .map(ShiftReportMapper::toDTO)
                 .collect(Collectors.toList());
@@ -176,6 +184,7 @@ public class ShiftReportServiceImpl implements ShiftReportService {
     public ShiftReportDTO getShiftReportByCashierAndDate(Long cashierId, LocalDateTime date) throws Exception {
         User cashier = userRepository.findById(cashierId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cashier not found with id " + cashierId));
+        tenantAccessService.assertCanAccessUser(cashier);
 
         LocalDateTime start = date.withHour(0).withMinute(0).withSecond(0);
         LocalDateTime end = date.withHour(23).withMinute(59).withSecond(59);

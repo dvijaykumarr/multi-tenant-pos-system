@@ -1,5 +1,6 @@
 package com.tap.configuration;
 
+import com.tap.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +28,7 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtProvider jwtProvider;
+    private final UserRepository userRepository;
 
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -54,7 +56,7 @@ public class SecurityConfig {
                                 writeError(response, HttpServletResponse.SC_FORBIDDEN,
                                         "Forbidden", "You do not have permission to access this resource"))
                 )
-                .addFilterBefore(new JwtValidator(jwtProvider), BasicAuthenticationFilter.class)
+                .addFilterBefore(new JwtValidator(jwtProvider, userRepository), BasicAuthenticationFilter.class)
                 .build();
     }
 

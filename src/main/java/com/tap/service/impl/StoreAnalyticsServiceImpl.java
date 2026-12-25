@@ -1,12 +1,12 @@
 package com.tap.service.impl;
 
-
 import com.tap.domain.UserRole;
 import com.tap.modal.Order;
 import com.tap.payload.dto.CategorySalesDTO;
 import com.tap.payload.storeAnalytics.*;
 import com.tap.repository.*;
 import com.tap.service.StoreAnalyticsService;
+import com.tap.service.TenantAccessService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,13 +27,10 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
     private final RefundRepository refundRepository;
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
+    private final TenantAccessService tenantAccessService;
 
-    /**
-     * Resolves any store employee user ID (e.g. ROLE_STORE_MANAGER) to their
-     * store owner's user ID so store-level queries work for both Store Admin
-     * and Store Manager accounts.
-     */
-    private Long resolveStoreAdminId(Long id) {
+    private Long resolveAndAssertStoreAdminId(Long id) {
+        tenantAccessService.assertSameStoreAdmin(id);
         if (id == null) {
             return null;
         }
@@ -45,7 +42,7 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public StoreOverviewDTO getSToreOverview(Long storeAdminId) {
-        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        Long resolvedAdminId = resolveAndAssertStoreAdminId(storeAdminId);
 
         List<UserRole> roles = new ArrayList<>();
         roles.add(UserRole.ROLE_STORE_MANAGER);
@@ -67,11 +64,11 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public TimeSeriesDataDTO getSalesTrends(Long storeAdminId, String period) {
-        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        Long resolvedAdminId = resolveAndAssertStoreAdminId(storeAdminId);
         String normalized = period != null ? period.toLowerCase() : "daily";
         List<TimeSeriesPointDTO> points;
         if ("monthly".equals(normalized)) {
-            points = getMonthlySalesGraph(resolvedAdminId);
+            points = getMonthlySalesGraphInternal(resolvedAdminId);
         } else if ("weekly".equals(normalized)) {
             LocalDateTime end = LocalDateTime.now();
             LocalDateTime start = end.minusDays(29);
@@ -87,7 +84,7 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
                     .map(e -> new TimeSeriesPointDTO(e.getKey().atStartOfDay(), e.getValue()))
                     .collect(Collectors.toList());
         } else {
-            points = getDailySalesGraph(resolvedAdminId);
+            points = getDailySalesGraphInternal(resolvedAdminId);
         }
 
         return TimeSeriesDataDTO.builder()
@@ -98,8 +95,10 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public List<TimeSeriesPointDTO> getMonthlySalesGraph(Long storeAdminId) {
-        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        return getMonthlySalesGraphInternal(resolveAndAssertStoreAdminId(storeAdminId));
+    }
 
+    private List<TimeSeriesPointDTO> getMonthlySalesGraphInternal(Long resolvedAdminId) {
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = end.minusDays(365);
 
@@ -124,7 +123,10 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public List<TimeSeriesPointDTO> getDailySalesGraph(Long storeAdminId) {
-        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        return getDailySalesGraphInternal(resolveAndAssertStoreAdminId(storeAdminId));
+    }
+
+    private List<TimeSeriesPointDTO> getDailySalesGraphInternal(Long resolvedAdminId) {
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = end.minusDays(6).toLocalDate().atStartOfDay();
         List<Order> orders = orderRepository.findAllByStoreAdminAndCreatedAtBetween(resolvedAdminId, start, end);
@@ -142,32 +144,32 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public List<PaymentInsightDTO> getSalesByPaymentMethod(Long storeAdminID) {
-        return orderRepository.getSalesByPaymentMethod(resolveStoreAdminId(storeAdminID));
+        return orderRepository.getSalesByPaymentMethod(resolveAndAssertStoreAdminId(storeAdminID));
     }
 
     @Override
     public List<BranchSalesDTO> getSalesByBranch(Long storeAdminId) {
-        return orderRepository.getSalesByBranch(resolveStoreAdminId(storeAdminId));
+        return orderRepository.getSalesByBranch(resolveAndAssertStoreAdminId(storeAdminId));
     }
 
     @Override
     public List<CategorySalesDTO> getSalesByCategory(Long storeAdminId) {
-        return productRepository.getSalesGroupedByCategory(resolveStoreAdminId(storeAdminId));
+        return productRepository.getSalesGroupedByCategory(resolveAndAssertStoreAdminId(storeAdminId));
     }
 
     @Override
     public List<PaymentInsightDTO> getPaymentBreakdown(Long storeAdminId) {
-        return orderRepository.getSalesByPaymentMethod(resolveStoreAdminId(storeAdminId));
+        return orderRepository.getSalesByPaymentMethod(resolveAndAssertStoreAdminId(storeAdminId));
     }
 
     @Override
     public List<PaymentInsightDTO> getPaymentBreakDown(Long storeAdminId) {
-        return orderRepository.getSalesByPaymentMethod(resolveStoreAdminId(storeAdminId));
+        return orderRepository.getSalesByPaymentMethod(resolveAndAssertStoreAdminId(storeAdminId));
     }
 
     @Override
     public BranchPerformanceDTO getBranchPerformance(Long storeAdminId) {
-        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        Long resolvedAdminId = resolveAndAssertStoreAdminId(storeAdminId);
         List<String> topBranches = branchRepository.findTopBranchBySales(resolvedAdminId);
         return BranchPerformanceDTO.builder()
                 .branchSales(orderRepository.getSalesByBranch(resolvedAdminId))
@@ -178,7 +180,7 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
 
     @Override
     public StoreAlertDTO getStoreAlert(Long storeAdminId) {
-        Long resolvedAdminId = resolveStoreAdminId(storeAdminId);
+        Long resolvedAdminId = resolveAndAssertStoreAdminId(storeAdminId);
         LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
 
         return StoreAlertDTO.builder()
@@ -188,5 +190,4 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
                 .inactiveCashiers(userRepository.findInactiveCashiers(resolvedAdminId, sevenDaysAgo))
                 .build();
     }
-
 }
