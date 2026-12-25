@@ -3,17 +3,21 @@ package com.tap.controller;
 
 import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.InventoryDTO;
+import com.tap.payload.dto.InventoryImportItemDTO;
+import com.tap.payload.dto.InventoryImportResultDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.InventoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping("/api/inventories")
 public class InventoryController {
@@ -75,6 +79,15 @@ public class InventoryController {
 
         return ResponseEntity.ok(inventoryService.getAllInventoryByBranchId(branchId));
 
+    }
+
+    @PostMapping("/branch/{branchId}/import")
+    @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    public ResponseEntity<InventoryImportResultDTO> importCsv(
+            @PathVariable Long branchId,
+            @Valid @RequestBody List<InventoryImportItemDTO> items) throws Exception {
+
+        return ResponseEntity.ok(inventoryService.importInventoryCsv(branchId, items));
     }
 
 

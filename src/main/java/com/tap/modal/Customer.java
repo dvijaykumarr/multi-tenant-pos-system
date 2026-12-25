@@ -29,6 +29,10 @@ public class Customer {
 
     private String phone;
 
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    @Builder.Default
+    private Integer loyaltyPoints = 0;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id")
@@ -40,6 +44,9 @@ public class Customer {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        if (loyaltyPoints == null) {
+            loyaltyPoints = 0;
+        }
     }
 
     @PreUpdate

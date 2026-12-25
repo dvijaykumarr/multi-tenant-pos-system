@@ -142,8 +142,7 @@ public class BranchAnalyticsServiceImpl implements BranchAnalyticsService {
 
         // ---- Low Stock ----
         int todayLowStock = inventoryRepository.countLowStockItems(branchId);
-        int yesterdayLowStock = 12; // You may store yesterday's value in DB or Redis if needed.
-        double lowStockGrowth = calculateGrowth(todayLowStock, yesterdayLowStock);
+        double lowStockGrowth = 0.0;
 
         return BranchDashboardOverviewDTO.builder()
                 .totalSales(todaySales)

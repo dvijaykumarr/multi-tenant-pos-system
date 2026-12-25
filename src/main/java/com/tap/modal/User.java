@@ -47,6 +47,9 @@ public class User {
     private LocalDateTime updatedAt;
     private LocalDateTime lastLogin;
 
+    private String resetToken;
+    private LocalDateTime resetTokenExpiry;
+
     @PrePersist
     protected void onCreate() {
         if (enabled == null) {

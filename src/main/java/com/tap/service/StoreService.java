@@ -20,6 +20,6 @@ public interface StoreService {
     StoreDto getStoreByEmployee() throws UserException;
 
     //platform owner can change the status of store either he can approve, or block, or pending etc
-    StoreDto moderateStore(Long id, StoreStatus status) throws Exception;
+    StoreDto moderateStore(Long id, StoreStatus status, String reason) throws Exception;
 
 }

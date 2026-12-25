@@ -20,6 +20,7 @@ public class StoreMapper {
         storeDto.setTaxRate(store.getTaxRate() != null ? store.getTaxRate() : 18.0);
         storeDto.setCurrency(store.getCurrency() != null && !store.getCurrency().isBlank() ? store.getCurrency() : "INR");
         storeDto.setReceiptFooter(store.getReceiptFooter());
+        storeDto.setRejectionReason(store.getRejectionReason());
         return storeDto;
     }
 

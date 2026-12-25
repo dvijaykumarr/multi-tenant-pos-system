@@ -35,6 +35,8 @@ public class StoreDto {
 
     private String receiptFooter;
 
+    private String rejectionReason;
+
     @Valid
     private StoreContact contact;
 }

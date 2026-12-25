@@ -6,6 +6,8 @@ import com.tap.modal.Branch;
 import com.tap.modal.Inventory;
 import com.tap.modal.Product;
 import com.tap.payload.dto.InventoryDTO;
+import com.tap.payload.dto.InventoryImportItemDTO;
+import com.tap.payload.dto.InventoryImportResultDTO;
 import com.tap.repository.BranchRepository;
 import com.tap.repository.InventoryRepository;
 import com.tap.repository.ProductRepository;
@@ -16,6 +18,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -114,5 +117,81 @@ public class InventoryServiceImpl implements InventoryService {
         return inventories.stream()
                 .map(InventoryMapper::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public InventoryImportResultDTO importInventoryCsv(Long branchId, List<InventoryImportItemDTO> items) throws Exception {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Import list cannot be empty");
+        }
+        Branch branch = branchRepository.findById(branchId)
+                .orElseThrow(() -> new ResourceNotFoundException("Branch not found"));
+        tenantAccessService.assertSameBranch(branch);
+        if (branch.getStore() == null) {
+            throw new IllegalStateException("Branch is not linked to a store");
+        }
+        Long storeId = branch.getStore().getId();
+
+        int created = 0;
+        int updated = 0;
+        int failed = 0;
+        List<String> errors = new ArrayList<>();
+        List<InventoryDTO> savedDTOs = new ArrayList<>();
+
+        for (int idx = 0; idx < items.size(); idx++) {
+            InventoryImportItemDTO item = items.get(idx);
+            int rowNum = idx + 1;
+            if (item == null || item.getQuantity() == null || item.getQuantity() < 0) {
+                failed++;
+                errors.add("Row " + rowNum + ": invalid non-negative quantity");
+                continue;
+            }
+
+            Optional<Product> productOpt = Optional.empty();
+            if (item.getProductId() != null) {
+                productOpt = productRepository.findById(item.getProductId())
+                        .filter(p -> p.getStore() != null && p.getStore().getId().equals(storeId));
+            } else if (item.getSku() != null && !item.getSku().isBlank()) {
+                productOpt = productRepository.findBySkuAndStoreId(item.getSku().trim(), storeId);
+            }
+
+            if (productOpt.isEmpty()) {
+                failed++;
+                errors.add("Row " + rowNum + ": product not found in this store (productId=" + item.getProductId() + ", sku=" + item.getSku() + ")");
+                continue;
+            }
+
+            Product product = productOpt.get();
+            Optional<Inventory> existing = inventoryRepository
+                    .findAllForUpdateByProductIdAndBranchId(product.getId(), branch.getId())
+                    .stream()
+                    .findFirst();
+
+            Inventory saved;
+            if (existing.isPresent()) {
+                Inventory inv = existing.get();
+                inv.setQuantity(item.getQuantity());
+                saved = inventoryRepository.save(inv);
+                updated++;
+            } else {
+                Inventory inv = Inventory.builder()
+                        .branch(branch)
+                        .product(product)
+                        .quantity(item.getQuantity())
+                        .build();
+                saved = inventoryRepository.save(inv);
+                created++;
+            }
+            savedDTOs.add(InventoryMapper.toDTO(saved));
+        }
+
+        return InventoryImportResultDTO.builder()
+                .created(created)
+                .updated(updated)
+                .failed(failed)
+                .errors(errors)
+                .inventories(savedDTOs)
+                .build();
     }
 }

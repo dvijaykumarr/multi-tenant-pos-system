@@ -34,7 +34,7 @@ public class EmployeeController {
     }
 
     @PostMapping("/branch/{branchId}")
-    @PreAuthorize(AccessRules.STORE_LEVEL)    // createBranchEmployee
+    @PreAuthorize(AccessRules.BRANCH_LEVEL)    // createBranchEmployee
     public ResponseEntity<UserDto> createBranchEmployee(@Valid @RequestBody UserDto userDto,
                                                        @PathVariable Long branchId) throws Exception {
         UserDto employee = employeeService.createBranchEmployee(userDto, branchId);

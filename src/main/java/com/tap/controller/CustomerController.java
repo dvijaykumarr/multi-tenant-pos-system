@@ -6,13 +6,16 @@ import com.tap.modal.Customer;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.CustomerService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/customers")
@@ -63,6 +66,15 @@ public class CustomerController {
     @PreAuthorize(AccessRules.ALL_STAFF)    // search
     public ResponseEntity<List<Customer>> search(@RequestParam String q) throws Exception {
         return ResponseEntity.ok(customerService.searchCustomers(q));
+    }
+
+    @PatchMapping("/{id}/loyalty-points")
+    @PreAuthorize(AccessRules.ALL_STAFF)
+    public ResponseEntity<Customer> addLoyaltyPoints(
+            @PathVariable Long id,
+            @RequestParam @Positive(message = "Points must be positive") int points
+    ) throws Exception {
+        return ResponseEntity.ok(customerService.addLoyaltyPoints(id, points));
     }
 
 

@@ -183,6 +183,12 @@ public class OrderServiceImpl implements OrderService {
         order.setItems(orderItems);
 
         Order savedOrder = orderRepository.save(order);
+        if (customer != null && totalAmount >= 100.0) {
+            int earnedPoints = (int) Math.floor(totalAmount / 100.0);
+            int currentPoints = customer.getLoyaltyPoints() != null ? customer.getLoyaltyPoints() : 0;
+            customer.setLoyaltyPoints(currentPoints + earnedPoints);
+            customerRepository.save(customer);
+        }
         return OrderMapper.toDTO(savedOrder);
     }
 

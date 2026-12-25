@@ -86,8 +86,10 @@ public class StoreServiceImpl implements StoreService {
         Store existing = storeRepository.findById(id)
                 .orElseThrow(() -> new Exception("Store not found"));
 
-        // security check
-        if(!existing.getStoreAdmin().getId().equals(currentUser.getId())){
+        // security check: store admin of this store or platform admin
+        boolean isOwner = existing.getStoreAdmin() != null
+                && existing.getStoreAdmin().getId().equals(currentUser.getId());
+        if (!isOwner && !tenantAccessService.isPlatformAdmin(currentUser)) {
             throw new AccessDeniedException("You are not authorized to update this store");
         }
 
@@ -169,13 +171,18 @@ public class StoreServiceImpl implements StoreService {
     }
 
     @Override
-    public StoreDto moderateStore(Long id, StoreStatus status) throws Exception {
+    public StoreDto moderateStore(Long id, StoreStatus status, String reason) throws Exception {
 
         Store store = storeRepository.findById(id).orElseThrow(
-                () -> new Exception("Store not found...")
+                () -> new ResourceNotFoundException("Store not found...")
         );
 
         store.setStatus(status);
+        if (status == StoreStatus.BLOCKED) {
+            store.setRejectionReason(reason != null && !reason.isBlank() ? reason.trim() : null);
+        } else if (status == StoreStatus.ACTIVE) {
+            store.setRejectionReason(null);
+        }
         Store updatedStore = storeRepository.save(store);
         return StoreMapper.toDto(updatedStore);
     }

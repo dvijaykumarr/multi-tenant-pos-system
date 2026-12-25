@@ -8,6 +8,7 @@ import com.tap.service.CustomerService;
 import com.tap.service.TenantAccessService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,6 +23,9 @@ public class CustomerServiceImpl implements CustomerService {
     public Customer createCustomer(Customer customer) {
         Store store = tenantAccessService.requireCurrentStore();
         customer.setStore(store);
+        if (customer.getLoyaltyPoints() == null || customer.getLoyaltyPoints() < 0) {
+            customer.setLoyaltyPoints(0);
+        }
         return customerRepository.save(customer);
     }
 
@@ -35,6 +39,9 @@ public class CustomerServiceImpl implements CustomerService {
         customerToUpdate.setFullName(customer.getFullName());
         customerToUpdate.setEmail(customer.getEmail());
         customerToUpdate.setPhone(customer.getPhone());
+        if (customer.getLoyaltyPoints() != null && customer.getLoyaltyPoints() >= 0) {
+            customerToUpdate.setLoyaltyPoints(customer.getLoyaltyPoints());
+        }
 
         return customerRepository.save(customerToUpdate);
     }
@@ -66,5 +73,20 @@ public class CustomerServiceImpl implements CustomerService {
     public List<Customer> searchCustomers(String keyword) throws Exception {
         Long storeId = tenantAccessService.requireCurrentStoreId();
         return customerRepository.searchByStoreIdAndKeyword(storeId, keyword == null ? "" : keyword);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Customer addLoyaltyPoints(Long id, int points) throws Exception {
+        if (points <= 0) {
+            throw new IllegalArgumentException("Points must be greater than zero");
+        }
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        tenantAccessService.assertSameStore(customer.getStore());
+
+        int currentPoints = customer.getLoyaltyPoints() != null ? customer.getLoyaltyPoints() : 0;
+        customer.setLoyaltyPoints(currentPoints + points);
+        return customerRepository.save(customer);
     }
 }

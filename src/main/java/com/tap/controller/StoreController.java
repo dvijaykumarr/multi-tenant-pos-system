@@ -78,7 +78,7 @@ public class StoreController {
 
 
     @PutMapping("/{id}")
-    @PreAuthorize(AccessRules.STORE_ADMIN)
+    @PreAuthorize(AccessRules.STORE_ADMIN + " or " + AccessRules.PLATFORM_ADMIN)
     public ResponseEntity<StoreDto> updateStore(@PathVariable Long id,
                                                 @Valid @RequestBody StoreDto storeDto) throws Exception{
 
@@ -89,10 +89,11 @@ public class StoreController {
     @PutMapping("/{id}/moderate")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
     public ResponseEntity<StoreDto> moderateStore(@PathVariable Long id,
-                                                  @RequestParam StoreStatus status
+                                                  @RequestParam StoreStatus status,
+                                                  @RequestParam(required = false) String reason
     ) throws Exception{
 
-        return ResponseEntity.ok(storeService.moderateStore(id, status));
+        return ResponseEntity.ok(storeService.moderateStore(id, status, reason));
 
     }
 

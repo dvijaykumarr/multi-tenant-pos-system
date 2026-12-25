@@ -41,6 +41,9 @@ public class Store {
     @Column(length = 500)
     private String receiptFooter;
 
+    @Column(length = 500)
+    private String rejectionReason;
+
     @Embedded
     private StoreContact contact = new StoreContact();
 

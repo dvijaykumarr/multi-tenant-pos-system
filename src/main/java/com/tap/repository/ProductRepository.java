@@ -16,6 +16,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByStoreId(Long StoreId);
 
+    java.util.Optional<Product> findBySkuAndStoreId(String sku, Long storeId);
+
     @Query(
             "SELECT p FROM Product p "+
                     "WHERE p.store.id = :storeId AND ("+
