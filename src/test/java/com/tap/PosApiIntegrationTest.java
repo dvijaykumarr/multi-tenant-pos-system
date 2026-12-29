@@ -76,6 +76,10 @@ class PosApiIntegrationTest {
 
     @Test
     void healthAndOpenApiDocsArePublicWhileProtectedRoutesRequireAuthentication() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "/swagger-ui/index.html"));
+
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
