@@ -15,7 +15,7 @@ public class HealthController {
 
     @GetMapping("/health")
     @SecurityRequirements
-    @Operation(summary = "Service health check", description = "Returns UP without querying DB or requiring JWT")
+    @Operation(summary = "Service health check -- Access: Public", description = "Returns UP without querying DB or requiring JWT")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "UP"));
     }

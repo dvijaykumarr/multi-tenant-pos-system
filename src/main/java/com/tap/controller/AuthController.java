@@ -30,7 +30,7 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/signup")
-    @Operation(summary = "Register store owner", description = "Always creates ROLE_STORE_ADMIN regardless of submitted role")
+    @Operation(summary = "Register store owner -- Access: Public", description = "Always creates ROLE_STORE_ADMIN regardless of submitted role")
     public ResponseEntity<AuthResponse> signupHandler(@Valid @RequestBody UserDto userDto) throws UserException {
         return ResponseEntity.ok(
                 authService.signup(userDto)
@@ -38,7 +38,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    @Operation(summary = "Authenticate and issue JWT", description = "Verifies BCrypt password and returns Bearer JWT + user profile")
+    @Operation(summary = "Authenticate and issue JWT -- Access: Public", description = "Verifies BCrypt password and returns Bearer JWT + user profile")
     public ResponseEntity<AuthResponse> loginHandler(
             @Valid @RequestBody UserDto userDto
     ) throws UserException {
@@ -48,6 +48,7 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
+    @Operation(summary = "Request password reset link -- Access: Public")
     public ResponseEntity<Map<String, String>> forgotPasswordHandler(
             @Valid @RequestBody ForgotPasswordRequest request
     ) throws UserException {
@@ -55,6 +56,7 @@ public class AuthController {
     }
 
     @PostMapping("/reset-password")
+    @Operation(summary = "Reset password with token -- Access: Public")
     public ResponseEntity<Map<String, String>> resetPasswordHandler(
             @Valid @RequestBody ResetPasswordRequest request
     ) throws UserException {

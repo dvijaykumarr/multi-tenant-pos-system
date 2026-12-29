@@ -6,6 +6,7 @@ import com.tap.modal.SubscriptionPlan;
 import com.tap.payload.response.ApiResponse;
 import com.tap.repository.SubscriptionPlanRepository;
 import com.tap.repository.SubscriptionRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -87,18 +88,21 @@ public class SubscriptionPlanController {
 
     @GetMapping("/api/subscription-plans")
     @PreAuthorize(AccessRules.ANY_USER)
+    @Operation(summary = "List active subscription plans -- Access: Any Authenticated User")
     public ResponseEntity<List<SubscriptionPlan>> getActivePlans() {
         return ResponseEntity.ok(subscriptionPlanRepository.findByActiveTrueOrderByPriceAsc());
     }
 
     @GetMapping("/api/super-admin/subscription-plans")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "List all subscription plans -- Access: Super Admin only")
     public ResponseEntity<List<SubscriptionPlan>> getAllPlansForAdmin() {
         return ResponseEntity.ok(subscriptionPlanRepository.findAll());
     }
 
     @GetMapping("/api/super-admin/subscription-plans/{id}")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Get subscription plan by ID -- Access: Super Admin only")
     public ResponseEntity<SubscriptionPlan> getPlanById(@PathVariable Long id) {
         SubscriptionPlan plan = subscriptionPlanRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription plan not found"));
@@ -107,6 +111,7 @@ public class SubscriptionPlanController {
 
     @PostMapping("/api/super-admin/subscription-plans")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Create subscription plan -- Access: Super Admin only")
     public ResponseEntity<SubscriptionPlan> createPlan(@Valid @RequestBody SubscriptionPlan plan) {
         plan.setId(null);
         if (plan.getActive() == null) plan.setActive(true);
@@ -121,6 +126,7 @@ public class SubscriptionPlanController {
 
     @PutMapping("/api/super-admin/subscription-plans/{id}")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Update subscription plan -- Access: Super Admin only")
     public ResponseEntity<SubscriptionPlan> updatePlan(
             @PathVariable Long id,
             @Valid @RequestBody SubscriptionPlan updated
@@ -153,6 +159,7 @@ public class SubscriptionPlanController {
 
     @DeleteMapping("/api/super-admin/subscription-plans/{id}")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Delete subscription plan -- Access: Super Admin only")
     public ResponseEntity<ApiResponse> deletePlan(@PathVariable Long id) {
         SubscriptionPlan existing = subscriptionPlanRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription plan not found"));

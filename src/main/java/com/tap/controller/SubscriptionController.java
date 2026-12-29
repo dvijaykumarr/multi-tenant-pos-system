@@ -10,6 +10,7 @@ import com.tap.repository.StoreRepository;
 import com.tap.repository.SubscriptionPlanRepository;
 import com.tap.repository.SubscriptionRepository;
 import com.tap.service.TenantAccessService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,7 @@ public class SubscriptionController {
     @PostMapping("/subscribe")
     @PreAuthorize(AccessRules.STORE_ADMIN)
     @Transactional(rollbackFor = Exception.class)
+    @Operation(summary = "Subscribe store to plan -- Access: Store Owner only")
     public ResponseEntity<SubscriptionDto> subscribeToPlan(
             @RequestParam Long storeId,
             @RequestParam Long planId,
@@ -47,6 +49,7 @@ public class SubscriptionController {
     @PostMapping("/upgrade")
     @PreAuthorize(AccessRules.STORE_ADMIN)
     @Transactional(rollbackFor = Exception.class)
+    @Operation(summary = "Upgrade store subscription plan -- Access: Store Owner only")
     public ResponseEntity<SubscriptionDto> upgradeSubscription(
             @RequestParam Long storeId,
             @RequestParam Long planId,
@@ -58,6 +61,7 @@ public class SubscriptionController {
 
     @GetMapping("/store/{storeId}")
     @PreAuthorize(AccessRules.STORE_LEVEL)
+    @Operation(summary = "List subscriptions by store -- Access: Store Owner / Store Manager")
     public ResponseEntity<List<SubscriptionDto>> getStoreSubscriptions(
             @PathVariable Long storeId,
             @RequestParam(required = false) String status
@@ -72,6 +76,7 @@ public class SubscriptionController {
     @PutMapping("/{id}/activate")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
     @Transactional(rollbackFor = Exception.class)
+    @Operation(summary = "Activate subscription -- Access: Super Admin only")
     public ResponseEntity<SubscriptionDto> activateSubscription(@PathVariable Long id) {
         Subscription sub = subscriptionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription not found"));
@@ -83,6 +88,7 @@ public class SubscriptionController {
     @PutMapping("/{id}/cancel")
     @PreAuthorize(AccessRules.STORE_ADMIN + " or " + AccessRules.PLATFORM_ADMIN)
     @Transactional(rollbackFor = Exception.class)
+    @Operation(summary = "Cancel subscription -- Access: Store Owner / Super Admin")
     public ResponseEntity<SubscriptionDto> cancelSubscription(@PathVariable Long id) {
         Subscription sub = subscriptionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription not found"));
@@ -94,6 +100,7 @@ public class SubscriptionController {
     @PutMapping("/{id}/payment-status")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
     @Transactional(rollbackFor = Exception.class)
+    @Operation(summary = "Update subscription payment status -- Access: Super Admin only")
     public ResponseEntity<SubscriptionDto> updatePaymentStatus(
             @PathVariable Long id,
             @RequestParam String status
@@ -106,6 +113,7 @@ public class SubscriptionController {
 
     @GetMapping("/admin")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "List all platform subscriptions -- Access: Super Admin only")
     public ResponseEntity<List<SubscriptionDto>> getAllSubscriptions(
             @RequestParam(required = false) String status
     ) {
@@ -117,6 +125,7 @@ public class SubscriptionController {
 
     @GetMapping("/admin/expiring")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "List expiring subscriptions -- Access: Super Admin only")
     public ResponseEntity<List<SubscriptionDto>> getExpiringSubscriptions(
             @RequestParam(defaultValue = "7") int days
     ) {
@@ -131,6 +140,7 @@ public class SubscriptionController {
 
     @GetMapping("/admin/count")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Count subscriptions by status -- Access: Super Admin only")
     public ResponseEntity<Long> countByStatus(@RequestParam(defaultValue = "ACTIVE") String status) {
         return ResponseEntity.ok(subscriptionRepository.countByStatus(status.trim().toUpperCase()));
     }

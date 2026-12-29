@@ -30,6 +30,7 @@ public class InventoryController {
 
     @PostMapping()
     @PreAuthorize(AccessRules.BRANCH_LEVEL)  // create
+    @Operation(summary = "Create or upsert branch inventory -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<InventoryDTO> create(@Valid @RequestBody InventoryDTO inventoryDTO) throws Exception {
 
         return ResponseEntity.ok(inventoryService.createInventory(inventoryDTO));
@@ -38,6 +39,7 @@ public class InventoryController {
 
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)  // update
+    @Operation(summary = "Update inventory quantity -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<InventoryDTO> update(@Valid @RequestBody InventoryDTO inventoryDTO,
                                                @PathVariable Long id) throws Exception {
 
@@ -47,6 +49,7 @@ public class InventoryController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)  // delete
+    @Operation(summary = "Delete inventory record -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<ApiResponse> delete(@PathVariable Long id) throws Exception {
 
         inventoryService.deleteInventory(id);
@@ -60,12 +63,14 @@ public class InventoryController {
 
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.ALL_STAFF)
+    @Operation(summary = "Get inventory record by ID -- Access: All Store & Branch Staff")
     public ResponseEntity<InventoryDTO> getById(@PathVariable Long id) throws Exception {
         return ResponseEntity.ok(inventoryService.getInventoryById(id));
     }
 
     @GetMapping("/branch/{branchId}/product/{productId}")
     @PreAuthorize(AccessRules.ALL_STAFF) // getInventoryByProductAndBranchId
+    @Operation(summary = "Get product stock in branch -- Access: All Store & Branch Staff")
     public ResponseEntity<InventoryDTO> getInventoryByProductAndBranchId(
             @PathVariable Long productId,
             @PathVariable Long branchId)
@@ -78,6 +83,7 @@ public class InventoryController {
 
     @GetMapping("/branch/{branchId}")
     @PreAuthorize(AccessRules.ALL_STAFF)     // getInventoryByBranch
+    @Operation(summary = "List branch inventory -- Access: All Store & Branch Staff")
     public ResponseEntity<List<InventoryDTO>> getInventoryByBranch(@PathVariable Long branchId) throws Exception {
 
         return ResponseEntity.ok(inventoryService.getAllInventoryByBranchId(branchId));
@@ -86,7 +92,7 @@ public class InventoryController {
 
     @PostMapping("/branch/{branchId}/import")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
-    @Operation(summary = "Bulk CSV inventory upsert", description = "Upserts stock rows matched by productId or store SKU within a single transaction")
+    @Operation(summary = "Bulk CSV inventory upsert -- Access: Store Owner / Store Manager / Branch Manager", description = "Upserts stock rows matched by productId or store SKU within a single transaction")
     public ResponseEntity<InventoryImportResultDTO> importCsv(
             @PathVariable Long branchId,
             @Valid @RequestBody List<InventoryImportItemDTO> items) throws Exception {

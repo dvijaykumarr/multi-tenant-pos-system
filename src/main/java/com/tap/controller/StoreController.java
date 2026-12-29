@@ -13,6 +13,7 @@ import com.tap.service.StoreService;
 import com.tap.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ public class StoreController {
 
     @PostMapping
     @PreAuthorize(AccessRules.STORE_ADMIN)
+    @Operation(summary = "Create store -- Access: Store Owner only")
     public ResponseEntity<StoreDto> createStore(@Valid @RequestBody StoreDto storeDto,
                                                 @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws UserException {
 
@@ -47,6 +49,7 @@ public class StoreController {
 
     @GetMapping()
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "List all stores -- Access: Super Admin only")
     public ResponseEntity<List<StoreDto>> getAllStore(
                                                  @RequestParam(required = false) StoreStatus status,
                                                  @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
@@ -64,6 +67,7 @@ public class StoreController {
 
     @GetMapping("/admin")
     @PreAuthorize(AccessRules.STORE_ADMIN)
+    @Operation(summary = "Get store by current owner -- Access: Store Owner only")
     public ResponseEntity<StoreDto> getStoreByAdmin(
             @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
@@ -73,6 +77,7 @@ public class StoreController {
 
     @GetMapping("/employee")
     @PreAuthorize(AccessRules.ALL_STAFF)
+    @Operation(summary = "Get store for current employee -- Access: All Store & Branch Staff")
     public ResponseEntity<StoreDto> getStoreByEmployee(
             @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
@@ -83,6 +88,7 @@ public class StoreController {
 
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_ADMIN + " or " + AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Update store details -- Access: Store Owner / Super Admin")
     public ResponseEntity<StoreDto> updateStore(@PathVariable Long id,
                                                 @Valid @RequestBody StoreDto storeDto) throws Exception{
 
@@ -92,7 +98,7 @@ public class StoreController {
 
     @PutMapping("/{id}/moderate")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
-    @Operation(summary = "Moderate store status", description = "ROLE_ADMIN approves/blocks stores with optional rejection reason")
+    @Operation(summary = "Moderate store status -- Access: Super Admin only", description = "ROLE_ADMIN approves/blocks stores with optional rejection reason")
     public ResponseEntity<StoreDto> moderateStore(@PathVariable Long id,
                                                   @RequestParam StoreStatus status,
                                                   @RequestParam(required = false) String reason
@@ -105,6 +111,7 @@ public class StoreController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_ADMIN)
+    @Operation(summary = "Delete store -- Access: Store Owner only")
     public ResponseEntity<ApiResponse> DeleteStore(@PathVariable Long id) throws Exception {
 
         storeService.deleteStore(id);
@@ -116,6 +123,7 @@ public class StoreController {
 
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.ANY_USER)
+    @Operation(summary = "Get store by ID -- Access: Any Authenticated User")
     public ResponseEntity<StoreDto> getStoreById(@PathVariable Long id,
                                                  @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 

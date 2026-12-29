@@ -28,7 +28,7 @@ public class RefundController {
 
     @PostMapping
     @PreAuthorize(AccessRules.POS_OPERATOR)  // createRefund
-    @Operation(summary = "Create refund", description = "Locks target order, validates refundable balance (409 on duplicates), and restores inventory on full refund")
+    @Operation(summary = "Create refund -- Access: Branch Manager / Cashier", description = "Locks target order, validates refundable balance (409 on duplicates), and restores inventory on full refund")
     public ResponseEntity<RefundDTO> createRefund(@Valid @RequestBody RefundDTO refundDTO) throws Exception {
         RefundDTO refund = refundService.createRefund(refundDTO);
         return ResponseEntity.ok(refund);
@@ -36,6 +36,7 @@ public class RefundController {
 
     @GetMapping
     @PreAuthorize(AccessRules.STORE_LEVEL)   // getAllRefund
+    @Operation(summary = "List all store refunds -- Access: Store Owner / Store Manager")
     public ResponseEntity<List<RefundDTO>> getAllRefund() throws Exception {
         List<RefundDTO> refund = refundService.getAllRefunds();
         return ResponseEntity.ok(refund);
@@ -43,6 +44,7 @@ public class RefundController {
 
     @GetMapping("/cashier/{cashierId}")
     @PreAuthorize(AccessRules.ALL_STAFF)     // getRefundByCashier
+    @Operation(summary = "List refunds by cashier -- Access: All Store & Branch Staff")
     public ResponseEntity<List<RefundDTO>> getRefundByCashier(
             @PathVariable Long cashierId
     ) throws Exception {
@@ -52,6 +54,7 @@ public class RefundController {
 
     @GetMapping("/branch/{branchId}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)  // getRefundByBranch
+    @Operation(summary = "List refunds by branch -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<List<RefundDTO>> getRefundByBranch(
             @PathVariable Long branchId
     ) throws Exception {
@@ -62,6 +65,7 @@ public class RefundController {
 
     @GetMapping("/shift/{shiftId}")
     @PreAuthorize(AccessRules.ALL_STAFF)     // getRefundByShift
+    @Operation(summary = "List refunds by shift -- Access: All Store & Branch Staff")
     public ResponseEntity<List<RefundDTO>> getRefundByShift(
             @PathVariable Long shiftId
     ) throws Exception {
@@ -71,6 +75,7 @@ public class RefundController {
 
     @GetMapping("/cashier/{cashierId}/range")
     @PreAuthorize(AccessRules.ALL_STAFF) // getRefundByCashierAndDateRange
+    @Operation(summary = "List refunds by cashier and date range -- Access: All Store & Branch Staff")
     public ResponseEntity<List<RefundDTO>> getRefundByCashierAndDateRange(
             @PathVariable Long cashierId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
@@ -86,6 +91,7 @@ public class RefundController {
 
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.ALL_STAFF)     // getRefundById
+    @Operation(summary = "Get refund by ID -- Access: All Store & Branch Staff")
     public ResponseEntity<RefundDTO> getRefundById(
             @PathVariable Long id
     ) throws Exception {
@@ -95,6 +101,7 @@ public class RefundController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Delete refund -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<ApiResponse> deleteRefund(@PathVariable Long id) throws Exception {
         refundService.deleteRefund(id);
         ApiResponse res = new ApiResponse();

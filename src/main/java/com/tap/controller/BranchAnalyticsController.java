@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.modal.PaymentSummary;
 import com.tap.payload.branchAnalytics.*;
 import com.tap.service.BranchAnalyticsService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class BranchAnalyticsController {
 
     @GetMapping("/daily-sales")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)       // ADDED above each @GetMapping
+    @Operation(summary = "Get branch daily sales chart -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<List<DailySalesDTO>> getDailySalesChart(
             @RequestParam @Positive(message = "Branch ID must be positive") Long branchId,
             @RequestParam(defaultValue = "7") @Positive(message = "Days must be positive") int days
@@ -41,6 +43,7 @@ public class BranchAnalyticsController {
 
     @GetMapping("/top-products")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)       // ADDED above each @GetMapping
+    @Operation(summary = "Get top-selling branch products -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<List<ProductPerformanceDTO>> getTopProductsByQuantity(@RequestParam Long branchId)
     {
         return ResponseEntity.ok(branchAnalyticsService.getTopProductsByQuantityWithPercentage(branchId));
@@ -49,6 +52,7 @@ public class BranchAnalyticsController {
 
     @GetMapping("/top-cashiers")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Get top cashiers by revenue -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<List<CashierPerformanceDTO>> getTopCashiersByRevenue(
             @RequestParam Long branchId
     ) {
@@ -57,6 +61,7 @@ public class BranchAnalyticsController {
 
     @GetMapping("/category-sales")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Get category-wise sales breakdown -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<List<CategorySalesDTO>> getCategoryWiseSalesBreakdown(
             @RequestParam Long branchId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
@@ -67,6 +72,7 @@ public class BranchAnalyticsController {
 
     @GetMapping("/today-overview")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Get today's branch KPI overview -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<BranchDashboardOverviewDTO> getTodayOverview(
             @RequestParam Long branchId
     ) {
@@ -75,6 +81,7 @@ public class BranchAnalyticsController {
 
     @GetMapping("/payment-breakdown")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Get branch payment method breakdown -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<List<PaymentSummary>> getPaymentBreakdown(
             @RequestParam Long branchId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date

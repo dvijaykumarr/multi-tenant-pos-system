@@ -7,6 +7,7 @@ import com.tap.mapper.UserMapper;
 import com.tap.modal.User;
 import com.tap.payload.dto.UserDto;
 import com.tap.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
@@ -27,6 +28,7 @@ public class UserController {
 
     @GetMapping("/profile")
     @PreAuthorize(AccessRules.ANY_USER)
+    @Operation(summary = "Get current user profile -- Access: Any Authenticated User")
     public ResponseEntity<UserDto> getUserProfile(
             @Parameter(hidden = true) @RequestHeader("Authorization") String jwt
     ) throws UserException {
@@ -36,6 +38,7 @@ public class UserController {
 
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Get user by ID -- Access: Store Owner / Store Manager / Branch Manager")
     public ResponseEntity<UserDto> getUserById(
             @Parameter(hidden = true) @RequestHeader("Authorization") String jwt,
             @PathVariable @Positive(message = "User ID must be positive") Long id

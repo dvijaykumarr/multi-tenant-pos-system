@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.CategoryDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.CategoryService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class CategoryController {
 
     @PostMapping
     @PreAuthorize(AccessRules.STORE_LEVEL)  // createCategory
+    @Operation(summary = "Create category -- Access: Store Owner / Store Manager")
     public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) throws Exception {
         return ResponseEntity.ok(
                 categoryService.createCategory(categoryDTO)
@@ -35,6 +37,7 @@ public class CategoryController {
 
     @GetMapping("/store/{storeId}")
     @PreAuthorize(AccessRules.ALL_STAFF)    // getCategoriesByStoreId
+    @Operation(summary = "List categories by store -- Access: All Store & Branch Staff")
     public ResponseEntity<List<CategoryDTO>> getCategoriesByStoreId(
             @PathVariable Long storeId) throws Exception {
         return ResponseEntity.ok(
@@ -45,6 +48,7 @@ public class CategoryController {
 
     @PutMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_LEVEL)  // updateCategory
+    @Operation(summary = "Update category -- Access: Store Owner / Store Manager")
     public ResponseEntity<CategoryDTO> updateCategory(
             @Valid @RequestBody CategoryDTO categoryDTO,
             @PathVariable Long id) throws Exception {
@@ -57,6 +61,7 @@ public class CategoryController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_LEVEL)  // deleteCategory
+    @Operation(summary = "Delete category -- Access: Store Owner / Store Manager")
     public ResponseEntity<ApiResponse> deleteCategory(
             @PathVariable Long id) throws Exception {
 

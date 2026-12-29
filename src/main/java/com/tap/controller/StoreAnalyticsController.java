@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.CategorySalesDTO;
 import com.tap.payload.storeAnalytics.*;
 import com.tap.service.StoreAnalyticsService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +27,14 @@ public class StoreAnalyticsController {
 
     @GetMapping("/{storeAdminId}/overview")
     @PreAuthorize(AccessRules.STORE_LEVEL)
+    @Operation(summary = "Get store KPI overview -- Access: Store Owner / Store Manager")
     public StoreOverviewDTO getStoreOverview(@PathVariable @Positive(message = "Store admin ID must be positive") Long storeAdminId) {
         return storeAnalyticsService.getSToreOverview(storeAdminId);
     }
 
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/sales-trends")
+    @Operation(summary = "Get store sales trends -- Access: Store Owner / Store Manager")
     public TimeSeriesDataDTO getSalesTrends(@PathVariable Long storeAdminId,
                                             @RequestParam String period) {
         return storeAnalyticsService.getSalesTrends(storeAdminId, period); // implement logic if needed
@@ -40,6 +43,7 @@ public class StoreAnalyticsController {
     // 📅 Monthly Sales Chart (line)
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/sales/monthly")
+    @Operation(summary = "Get monthly sales series -- Access: Store Owner / Store Manager")
     public List<TimeSeriesPointDTO> getMonthlySales(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getMonthlySalesGraph(storeAdminId);
     }
@@ -47,6 +51,7 @@ public class StoreAnalyticsController {
     // 🗓️ Daily Sales Chart (line)
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/sales/daily")
+    @Operation(summary = "Get daily sales series -- Access: Store Owner / Store Manager")
     public List<TimeSeriesPointDTO> getDailySales(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getDailySalesGraph(storeAdminId);
     }
@@ -54,6 +59,7 @@ public class StoreAnalyticsController {
     // 📚 Sales by Product Category (pie/bar)
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/sales/category")
+    @Operation(summary = "Get store sales by category -- Access: Store Owner / Store Manager")
     public List<CategorySalesDTO> getSalesByCategory(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getSalesByCategory(storeAdminId);
     }
@@ -61,6 +67,7 @@ public class StoreAnalyticsController {
     // 💳 Sales by Payment Method (pie)
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/sales/payment-method")
+    @Operation(summary = "Get store sales by payment method -- Access: Store Owner / Store Manager")
     public List<PaymentInsightDTO> getSalesByPaymentMethod(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getSalesByPaymentMethod(storeAdminId);
     }
@@ -68,6 +75,7 @@ public class StoreAnalyticsController {
     // 📍 Sales by Branch (bar)
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/sales/branch")
+    @Operation(summary = "Get store sales by branch -- Access: Store Owner / Store Manager")
     public List<BranchSalesDTO> getSalesByBranch(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getSalesByBranch(storeAdminId);
     }
@@ -75,6 +83,7 @@ public class StoreAnalyticsController {
     // 💵 Payment Breakdown (Cash, UPI, Card)
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/payments")
+    @Operation(summary = "Get store payment breakdown -- Access: Store Owner / Store Manager")
     public List<PaymentInsightDTO> getPaymentBreakdown(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getPaymentBreakdown(storeAdminId);
     }
@@ -82,6 +91,7 @@ public class StoreAnalyticsController {
     // 🏘️ Branch Performance
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/branch-performance")
+    @Operation(summary = "Get branch performance comparison -- Access: Store Owner / Store Manager")
     public BranchPerformanceDTO getBranchPerformance(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getBranchPerformance(storeAdminId);
     }
@@ -89,6 +99,7 @@ public class StoreAnalyticsController {
     // ⚠️ Alerts and Health Monitoring
     @PreAuthorize(AccessRules.STORE_LEVEL)
     @GetMapping("/{storeAdminId}/alerts")
+    @Operation(summary = "Get store operational alerts -- Access: Store Owner / Store Manager")
     public StoreAlertDTO getStoreAlerts(@PathVariable Long storeAdminId) {
         return storeAnalyticsService.getStoreAlert(storeAdminId);
     }
