@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.modal.Customer;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.CustomerService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/customers")
+@Tag(name = "Customers", description = "Store-scoped customer directory, search, and loyalty points")
 public class CustomerController {
 
     private final CustomerService customerService;

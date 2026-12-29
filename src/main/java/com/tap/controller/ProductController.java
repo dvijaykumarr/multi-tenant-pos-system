@@ -8,6 +8,8 @@ import com.tap.payload.dto.ProductDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.ProductService;
 import com.tap.service.UserService;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/products")
+@Tag(name = "Catalog - Products", description = "Store-scoped product catalog CRUD and keyword search")
 public class ProductController {
 
     private final ProductService productService;
@@ -29,7 +32,7 @@ public class ProductController {
     @PostMapping ()
     @PreAuthorize(AccessRules.STORE_LEVEL)  // create
     public ResponseEntity<ProductDTO> create(@Valid @RequestBody ProductDTO productDTO,
-                                             @RequestHeader("Authorization") String jwt) throws Exception {
+                                             @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
         return ResponseEntity.ok(
@@ -51,7 +54,7 @@ public class ProductController {
     @GetMapping("/store/{storeId}")
     @PreAuthorize(AccessRules.ALL_STAFF)    // getStoreById
     public ResponseEntity<List<ProductDTO>> getStoreById(@PathVariable Long storeId,
-                                                         @RequestHeader("Authorization") String jwt) throws Exception {
+                                                         @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         return ResponseEntity.ok(
                 productService.getProductsByStoreId(
@@ -67,7 +70,7 @@ public class ProductController {
     @PreAuthorize(AccessRules.STORE_LEVEL)  // update
     public ResponseEntity<ProductDTO> update(@PathVariable Long id,
                                              @Valid @RequestBody ProductDTO productDTO,
-                                             @RequestHeader("Authorization") String jwt) throws Exception {
+                                             @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
         return ResponseEntity.ok(
@@ -84,7 +87,7 @@ public class ProductController {
     @PreAuthorize(AccessRules.ALL_STAFF)    // searchByKeyword
     public ResponseEntity<List<ProductDTO>> searchByKeyword(@PathVariable Long storeId,
                                                          @RequestParam String keyword,
-                                                         @RequestHeader("Authorization") String jwt) throws Exception {
+                                                         @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         return ResponseEntity.ok(
                 productService.searchByKeyword(
@@ -100,7 +103,7 @@ public class ProductController {
     @DeleteMapping("/{id}")
     @PreAuthorize(AccessRules.STORE_LEVEL)  // delete
     public ResponseEntity<ApiResponse> delete(@PathVariable Long id,
-                                              @RequestHeader("Authorization") String jwt) throws Exception {
+                                              @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
         productService.deleteProduct(

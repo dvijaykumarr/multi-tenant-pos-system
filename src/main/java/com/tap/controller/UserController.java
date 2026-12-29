@@ -7,6 +7,8 @@ import com.tap.mapper.UserMapper;
 import com.tap.modal.User;
 import com.tap.payload.dto.UserDto;
 import com.tap.service.UserService;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
+@Tag(name = "Users", description = "Current user profile and tenant-scoped user lookup")
 public class UserController {
 
     private final UserService userService;
@@ -25,7 +28,7 @@ public class UserController {
     @GetMapping("/profile")
     @PreAuthorize(AccessRules.ANY_USER)
     public ResponseEntity<UserDto> getUserProfile(
-            @RequestHeader("Authorization") String jwt
+            @Parameter(hidden = true) @RequestHeader("Authorization") String jwt
     ) throws UserException {
         User user = userService.getUserFromJwtToken(jwt);
         return ResponseEntity.ok(UserMapper.toDto(user));
@@ -34,7 +37,7 @@ public class UserController {
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
     public ResponseEntity<UserDto> getUserById(
-            @RequestHeader("Authorization") String jwt,
+            @Parameter(hidden = true) @RequestHeader("Authorization") String jwt,
             @PathVariable @Positive(message = "User ID must be positive") Long id
     ) throws UserException, Exception {
         User user = userService.getUserById(id);

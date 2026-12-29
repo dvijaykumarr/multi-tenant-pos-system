@@ -9,6 +9,7 @@ import com.tap.payload.dto.UserDto;
 import com.tap.payload.response.ApiResponse;
 
 import com.tap.service.EmployeeService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/employees")
+@Tag(name = "Employees", description = "Store/branch staff onboarding, status toggling, and password resets")
 public class EmployeeController {
 
     private final EmployeeService employeeService;

@@ -7,6 +7,8 @@ import com.tap.domain.PaymentType;
 import com.tap.payload.dto.OrderDto;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.OrderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,12 +20,14 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/orders")
+@Tag(name = "POS Orders", description = "Atomic POS checkout, server-side pricing, and order queries")
 public class OrderController {
 
     private final OrderService orderService;
 
     @PostMapping
     @PreAuthorize(AccessRules.POS_OPERATOR) // createOrder
+    @Operation(summary = "Create POS order", description = "Computes subtotal/discount/GST server-side, locks inventory deterministically via TreeMap + PESSIMISTIC_WRITE, and accrues loyalty points")
     public ResponseEntity<OrderDto> createOrder(@Valid @RequestBody OrderDto orderDto) throws Exception {
         return ResponseEntity.ok(orderService.createOrder(orderDto));
     }

@@ -11,6 +11,9 @@ import com.tap.payload.dto.StoreDto;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.StoreService;
 import com.tap.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +25,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/stores")
 @RequiredArgsConstructor
+@Tag(name = "Stores", description = "Store onboarding, updates, employee lookup, and Super Admin moderation")
 public class StoreController {
 
     private final StoreService storeService;
@@ -31,7 +35,7 @@ public class StoreController {
     @PostMapping
     @PreAuthorize(AccessRules.STORE_ADMIN)
     public ResponseEntity<StoreDto> createStore(@Valid @RequestBody StoreDto storeDto,
-                                                @RequestHeader("Authorization") String jwt) throws UserException {
+                                                @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws UserException {
 
         User user = userService.getUserFromJwtToken(jwt);
 
@@ -45,7 +49,7 @@ public class StoreController {
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
     public ResponseEntity<List<StoreDto>> getAllStore(
                                                  @RequestParam(required = false) StoreStatus status,
-                                                 @RequestHeader("Authorization") String jwt) throws Exception {
+                                                 @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
 
@@ -61,7 +65,7 @@ public class StoreController {
     @GetMapping("/admin")
     @PreAuthorize(AccessRules.STORE_ADMIN)
     public ResponseEntity<StoreDto> getStoreByAdmin(
-            @RequestHeader("Authorization") String jwt) throws Exception {
+            @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         return ResponseEntity.ok(StoreMapper.toDto(storeService.getStoreByAdmin()));
 
@@ -70,7 +74,7 @@ public class StoreController {
     @GetMapping("/employee")
     @PreAuthorize(AccessRules.ALL_STAFF)
     public ResponseEntity<StoreDto> getStoreByEmployee(
-            @RequestHeader("Authorization") String jwt) throws Exception {
+            @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         return ResponseEntity.ok(storeService.getStoreByEmployee());
 
@@ -88,6 +92,7 @@ public class StoreController {
 
     @PutMapping("/{id}/moderate")
     @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+    @Operation(summary = "Moderate store status", description = "ROLE_ADMIN approves/blocks stores with optional rejection reason")
     public ResponseEntity<StoreDto> moderateStore(@PathVariable Long id,
                                                   @RequestParam StoreStatus status,
                                                   @RequestParam(required = false) String reason
@@ -112,7 +117,7 @@ public class StoreController {
     @GetMapping("/{id}")
     @PreAuthorize(AccessRules.ANY_USER)
     public ResponseEntity<StoreDto> getStoreById(@PathVariable Long id,
-                                                 @RequestHeader("Authorization") String jwt) throws Exception {
+                                                 @Parameter(hidden = true) @RequestHeader("Authorization") String jwt) throws Exception {
 
         User user = userService.getUserFromJwtToken(jwt);
 

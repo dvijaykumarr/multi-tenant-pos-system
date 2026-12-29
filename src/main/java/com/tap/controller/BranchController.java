@@ -6,6 +6,7 @@ import com.tap.exceptions.UserException;
 import com.tap.payload.dto.BranchDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.BranchService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/branches")
 @RequiredArgsConstructor
+@Tag(name = "Branches", description = "Store branch management and working hours")
 public class BranchController {
 
     private final BranchService branchService;

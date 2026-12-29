@@ -6,6 +6,7 @@ import com.tap.modal.SubscriptionPlan;
 import com.tap.payload.response.ApiResponse;
 import com.tap.repository.SubscriptionPlanRepository;
 import com.tap.repository.SubscriptionRepository;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -18,6 +19,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@Tag(name = "Subscription Plans", description = "SaaS subscription plan catalog and Super Admin plan CRUD")
 public class SubscriptionPlanController {
 
     private final SubscriptionPlanRepository subscriptionPlanRepository;

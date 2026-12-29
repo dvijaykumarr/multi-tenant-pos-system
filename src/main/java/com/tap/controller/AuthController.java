@@ -4,6 +4,9 @@ import com.tap.exceptions.UserException;
 import com.tap.payload.dto.UserDto;
 import com.tap.payload.response.AuthResponse;
 import com.tap.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -21,10 +24,13 @@ import java.util.Map;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@SecurityRequirements
+@Tag(name = "Authentication", description = "Public signup, JWT login, and password reset endpoints")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/signup")
+    @Operation(summary = "Register store owner", description = "Always creates ROLE_STORE_ADMIN regardless of submitted role")
     public ResponseEntity<AuthResponse> signupHandler(@Valid @RequestBody UserDto userDto) throws UserException {
         return ResponseEntity.ok(
                 authService.signup(userDto)
@@ -32,6 +38,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Authenticate and issue JWT", description = "Verifies BCrypt password and returns Bearer JWT + user profile")
     public ResponseEntity<AuthResponse> loginHandler(
             @Valid @RequestBody UserDto userDto
     ) throws UserException {

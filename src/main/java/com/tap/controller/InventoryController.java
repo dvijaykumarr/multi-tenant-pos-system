@@ -7,6 +7,8 @@ import com.tap.payload.dto.InventoryImportItemDTO;
 import com.tap.payload.dto.InventoryImportResultDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.InventoryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ import java.util.List;
 @Validated
 @RequiredArgsConstructor
 @RequestMapping("/api/inventories")
+@Tag(name = "Inventory", description = "Branch-level stock tracking and bulk CSV inventory import")
 public class InventoryController {
 
 
@@ -83,6 +86,7 @@ public class InventoryController {
 
     @PostMapping("/branch/{branchId}/import")
     @PreAuthorize(AccessRules.BRANCH_LEVEL)
+    @Operation(summary = "Bulk CSV inventory upsert", description = "Upserts stock rows matched by productId or store SKU within a single transaction")
     public ResponseEntity<InventoryImportResultDTO> importCsv(
             @PathVariable Long branchId,
             @Valid @RequestBody List<InventoryImportItemDTO> items) throws Exception {

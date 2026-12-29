@@ -10,6 +10,7 @@ import com.tap.repository.StoreRepository;
 import com.tap.repository.SubscriptionPlanRepository;
 import com.tap.repository.SubscriptionRepository;
 import com.tap.service.TenantAccessService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,6 +24,7 @@ import java.util.UUID;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/subscriptions")
+@Tag(name = "Subscriptions", description = "Store plan subscriptions, upgrades, cancellations, and admin billing status")
 public class SubscriptionController {
 
     private final SubscriptionRepository subscriptionRepository;

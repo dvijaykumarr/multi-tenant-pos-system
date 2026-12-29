@@ -4,6 +4,7 @@ package com.tap.controller;
 import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.ShiftReportDTO;
 import com.tap.service.ShiftReportService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/shift-reports")
+@Tag(name = "Shift Reports", description = "Cashier register shift lifecycle and daily shift summaries")
 public class ShiftReportController {
 
     private final ShiftReportService shiftReportService;

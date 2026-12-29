@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.CategoryDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.CategoryService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/categories")
+@Tag(name = "Catalog - Categories", description = "Store-scoped product category management")
 public class CategoryController {
 
     private final CategoryService categoryService;

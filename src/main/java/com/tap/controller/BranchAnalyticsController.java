@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.modal.PaymentSummary;
 import com.tap.payload.branchAnalytics.*;
 import com.tap.service.BranchAnalyticsService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -23,6 +24,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/branch-analytics")
+@Tag(name = "Analytics - Branch", description = "Branch daily sales, top cashiers/products, and payment insights")
 public class BranchAnalyticsController {
 
     private final BranchAnalyticsService branchAnalyticsService;

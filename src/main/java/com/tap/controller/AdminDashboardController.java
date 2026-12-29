@@ -6,6 +6,7 @@ import com.tap.payload.adminAnalytics.DashBoardSummaryDTO;
 import com.tap.payload.adminAnalytics.StoreRegistrationStateDTO;
 import com.tap.payload.adminAnalytics.StoreStatusDistributionDTO;
 import com.tap.service.AdminDashboardService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/super-admin")
 @PreAuthorize(AccessRules.PLATFORM_ADMIN)
+@Tag(name = "Super Admin Dashboard", description = "Platform-level store registration and status metrics (ROLE_ADMIN)")
 public class AdminDashboardController {
 
     private final AdminDashboardService adminDashboardService;

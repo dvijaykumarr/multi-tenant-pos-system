@@ -4,6 +4,8 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.RefundDTO;
 import com.tap.payload.response.ApiResponse;
 import com.tap.service.RefundService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,6 +20,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/refunds")
+@Tag(name = "Refunds", description = "Idempotent partial/full order refunds and stock restoration")
 public class RefundController {
 
     private final RefundService refundService;
@@ -25,6 +28,7 @@ public class RefundController {
 
     @PostMapping
     @PreAuthorize(AccessRules.POS_OPERATOR)  // createRefund
+    @Operation(summary = "Create refund", description = "Locks target order, validates refundable balance (409 on duplicates), and restores inventory on full refund")
     public ResponseEntity<RefundDTO> createRefund(@Valid @RequestBody RefundDTO refundDTO) throws Exception {
         RefundDTO refund = refundService.createRefund(refundDTO);
         return ResponseEntity.ok(refund);

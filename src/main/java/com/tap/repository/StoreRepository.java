@@ -21,7 +21,7 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
     @Query("""
         SELECT count(s) 
         from Store s 
-        where DATE(s.createdAt) = :date
+        where CAST(s.createdAt AS LocalDate) = :date
     """)
     Long countByDate(LocalDate date);
 

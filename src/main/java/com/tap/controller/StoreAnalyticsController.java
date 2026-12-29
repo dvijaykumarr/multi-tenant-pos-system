@@ -5,6 +5,7 @@ import com.tap.configuration.AccessRules;
 import com.tap.payload.dto.CategorySalesDTO;
 import com.tap.payload.storeAnalytics.*;
 import com.tap.service.StoreAnalyticsService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,6 +18,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/store/analytics")
+@Tag(name = "Analytics - Store", description = "Store-wide sales trends, branch performance, and alerts")
 public class StoreAnalyticsController {
 
     private final StoreAnalyticsService storeAnalyticsService;
