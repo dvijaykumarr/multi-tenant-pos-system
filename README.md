@@ -10,7 +10,7 @@
 [![Tests](https://img.shields.io/badge/Tests-20%20passing-success.svg)](#testing)
 [![Docker](https://img.shields.io/badge/Docker-multi--stage-2496ED.svg)](Dockerfile)
 
-[**Live App**](https://multi-tenant-pos-system.vercel.app) · [**API Health**](https://multi-tenant-pos-system.onrender.com/health) · [**Frontend Repo**](https://github.com/dvijaykumarr/pos-frontend)
+[**Live App**](https://multi-tenant-pos-system.vercel.app) ·[**API Docs**](https://multi-tenant-pos-system.onrender.com/swagger-ui.html) · [**API Health**](https://multi-tenant-pos-system.onrender.com/health) · [**Frontend Repo**](https://github.com/dvijaykumarr/pos-frontend) 
 
 </div>
 
@@ -26,6 +26,7 @@
 | **Concurrency** | `PESSIMISTIC_WRITE` row locks acquired in deterministic `TreeMap` order + unique `(branch_id, product_id)` constraint |
 | **Data integrity** | `@Transactional` checkout with authoritative server-side pricing, clamped discounts, and GST calculation |
 | **Quality** | **20 automated tests** (`14` JUnit 5/Mockito unit tests + `6` `@SpringBootTest` H2 `MockMvc` integration tests) |
+| **API Docs** | Interactive [Swagger UI](https://multi-tenant-pos-system.onrender.com/swagger-ui.html) (OpenAPI) to explore and test endpoints |
 | **Deployment** | Multi-stage Dockerized API on **Render**, React SPA on **Vercel**, Managed MySQL on **Railway** |
 
 ---
@@ -33,6 +34,17 @@
 ## Try the Live Demo
 
 Open [https://multi-tenant-pos-system.vercel.app](https://multi-tenant-pos-system.vercel.app) and sign in to demo store (all accounts use password `Demo@1234`):
+## API Documentation (Swagger UI)
+
+Explore and test the REST APIs in your browser:
+**[Open Swagger UI](https://multi-tenant-pos-system.onrender.com/swagger-ui.html)**
+
+1. Run `POST /auth/login` with a demo account from the table above.
+2. Copy the token from the response.
+3. Click **Authorize** and paste the token.
+4. Try any endpoint allowed for that role. Other roles receive `403 Forbidden`.
+
+> The first request may take 15–45 seconds while the server wakes up.
 
 | Role | Email | What to Explore |
 | :--- | :--- | :--- |
