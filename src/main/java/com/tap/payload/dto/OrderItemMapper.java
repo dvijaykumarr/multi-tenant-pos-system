@@ -10,7 +10,7 @@ public class OrderItemMapper {
         if(item == null) return null;
         return OrderItemDTO.builder()
                 .id(item.getId())
-                .productId(item.getProduct().getId())
+                .productId(item.getProduct() != null ? item.getProduct().getId() : null)
                 .orderId(item.getOrder() != null ? item.getOrder().getId() : null)  // ← add this
                 .quantity(item.getQuantity())
                 .price(item.getPrice())

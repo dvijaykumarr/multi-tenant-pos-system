@@ -6,6 +6,9 @@ import com.tap.payload.dto.CategoryDTO;
 public class CategoryMapper {
 
     public static CategoryDTO toDto(Category category) {
+        if (category == null) {
+            return null;
+        }
         return CategoryDTO.builder()
                 .id(category.getId())
                 .name(category.getName())

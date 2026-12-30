@@ -9,7 +9,9 @@ public class ProductMapper {
 
 
     public static ProductDTO toDTO(Product product){
-
+        if (product == null) {
+            return null;
+        }
         return  ProductDTO.builder()
                 .id(product.getId())
                 .name(product.getName())
