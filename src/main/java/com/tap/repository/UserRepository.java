@@ -36,14 +36,20 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("""
     SELECT new com.tap.payload.dto.UserDto(
-		u.id,
-		u.email,
-		u.fullName, u.role, u.branch.name, u.lastLogin
+        u.id,
+        u.email,
+        u.fullName,
+        u.role,
+        b.name,
+        u.lastLogin
     )
     FROM User u
-    WHERE u.lastLogin < :cutoffDate
-    AND u.branch.store.storeAdmin.id = :storeAdminId
+    LEFT JOIN u.branch b
+    LEFT JOIN b.store bs
+    LEFT JOIN u.store us
+    WHERE (bs.storeAdmin.id = :storeAdminId OR us.storeAdmin.id = :storeAdminId)
     AND u.role = com.tap.domain.UserRole.ROLE_BRANCH_CASHIER
+    AND (u.enabled = false OR u.lastLogin IS NULL OR u.lastLogin < :cutoffDate)
 """)
     List<UserDto> findInactiveCashiers(@Param("storeAdminId") Long storeAdminId,
                                        @Param("cutoffDate") LocalDateTime cutoffDate);

@@ -1,6 +1,7 @@
 package com.tap.service.impl;
 
 import com.tap.domain.UserRole;
+import com.tap.mapper.ProductMapper;
 import com.tap.modal.Order;
 import com.tap.payload.dto.CategorySalesDTO;
 import com.tap.payload.storeAnalytics.*;
@@ -184,7 +185,9 @@ public class StoreAnalyticsServiceImpl implements StoreAnalyticsService {
         LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
 
         return StoreAlertDTO.builder()
-                .lowStockAlerts(productRepository.findLowStockProducts(resolvedAdminId))
+                .lowStockAlerts(productRepository.findLowStockProducts(resolvedAdminId).stream()
+                        .map(ProductMapper::toDTO)
+                        .collect(Collectors.toList()))
                 .noSalesToday(branchRepository.findBranchesWithNoSalesToday(resolvedAdminId))
                 .refundSpikeAlerts(refundRepository.findRefundSpikes(resolvedAdminId))
                 .inactiveCashiers(userRepository.findInactiveCashiers(resolvedAdminId, sevenDaysAgo))

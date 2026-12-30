@@ -3,7 +3,6 @@ package com.tap.repository;
 
 import com.tap.modal.Product;
 
-import com.tap.payload.dto.ProductDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -48,29 +47,25 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<CategorySalesDTO> getSalesGroupedByCategory(@Param("storeAdminId") Long storeAdminId);
 
     @Query("""
-        SELECT new com.tap.payload.dto.ProductDTO(
-                p.id,
-                p.name,
-                p.sku,
-                p.description,
-                p.mrp,
-                p.sellingPrice,
-                p.brand,
-                p.category.id,
-                p.store.id,
-                p.image,
-                p.createdAt,
-                p.updatedAt
-            )
+        SELECT DISTINCT p
         FROM Product p
-        WHERE p.store.storeAdmin.id = :storeAdminId 
-        AND p.id NOT IN (
-            SELECT i.product.id 
-            FROM Inventory i 
-            WHERE i.quantity > 0
+        LEFT JOIN FETCH p.category
+        WHERE p.store.storeAdmin.id = :storeAdminId
+        AND (
+            NOT EXISTS (
+                SELECT 1
+                FROM Inventory i
+                WHERE i.product.id = p.id
+            )
+            OR EXISTS (
+                SELECT 1
+                FROM Inventory i
+                WHERE i.product.id = p.id
+                AND (i.quantity IS NULL OR i.quantity <= 5)
+            )
         )
     """)
-    List<ProductDTO> findLowStockProducts(@Param("storeAdminId") Long storeAdminId);
+    List<Product> findLowStockProducts(@Param("storeAdminId") Long storeAdminId);
 
 
 }
